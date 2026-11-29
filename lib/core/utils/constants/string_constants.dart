@@ -4,8 +4,8 @@ class StringConstants {
   // static const String iosHijriWidget = 'hijri-calendar-extension-widget';
   // static const String androidHijriWidget = 'HijriHomeView';
 
-   static const String appsIcon =
+  /*  static const String appsIcon =
        'https://raw.githubusercontent.com/alheekmahlib/alquranalkareem/main/assets/app_icon.png';
    static const String appsIcon1024 =
-       'https://raw.githubusercontent.com/alheekmahlib/thegarlanded/master/Photos/ios-1024.png';
+       'https://raw.githubusercontent.com/alheekmahlib/thegarlanded/master/Photos/ios-1024.png'; */
 }

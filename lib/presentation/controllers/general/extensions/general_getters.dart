@@ -30,14 +30,14 @@ extension GeneralGetters on GeneralController {
     return eidDaysList.contains(todayString);
   }
 
-  Future<Uri> getCachedArtUri() async {
-    final file = await DefaultCacheManager().getSingleFile(
-      StringConstants.appsIcon1024,
-    );
-    return await file.exists()
-        ? file.uri
-        : Uri.parse(StringConstants.appsIcon1024);
-  }
+  // Future<Uri> getCachedArtUri() async {
+  //   final file = await DefaultCacheManager().getSingleFile(
+  //     StringConstants.appsIcon1024,
+  //   );
+  //   return await file.exists()
+  //       ? file.uri
+  //       : Uri.parse(StringConstants.appsIcon1024);
+  // }
 
   Future<void> getLastPageAndFontSize() async {
     try {
