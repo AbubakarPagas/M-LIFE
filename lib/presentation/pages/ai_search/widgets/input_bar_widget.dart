@@ -1,10 +1,10 @@
 part of '../ai_search.dart';
 
-/// شريط الإدخال الموحد لشاشة مداد — mode-aware.
+/// Shared input bar for the Midad AI search screen — mode-aware.
 ///
-/// في الوضع الدلالي: يوجّه الإدخال إلى `ctrl.search()` ويُظهر SectionFilterWidget.
-/// في وضع المساعد الذكي: يوجّه الإدخال إلى `ctrl.sendAssistantMessage()`
-/// ويُظهر ToolCallIndicator عند تنفيذ أداة، أو مؤشر تحميل أثناء المعالجة.
+/// Semantic mode: routes input to [ctrl.search()] and shows [SectionFilterWidget].
+/// Assistant mode: routes input to [ctrl.sendMessage()] and shows
+/// [ToolCallIndicator] during tool execution or [ModelSelectorWidget] when idle.
 class InputBarWidget extends StatelessWidget {
   InputBarWidget({super.key});
   final ctrl = AiSearchController.instance;
@@ -12,23 +12,26 @@ class InputBarWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
+    final primary = theme.primaryColor;
+    // Soft primary tint for the input container on the light body background.
+    final inputBg = primary.withValues(alpha: 0.06);
+    final inputBorder = primary.withValues(alpha: 0.14);
+
     return Material(
       color: Colors.transparent,
       elevation: 0,
       child: Container(
         margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surface.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: theme.colorScheme.surface.withValues(alpha: 0.15),
-          ),
+          color: inputBg,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: inputBorder),
         ),
         child: Directionality(
           textDirection: TextDirection.rtl,
           child: Column(
             children: [
-              // الصف العلوي: حقل النص + زر المسح.
+              // Top row: text field + clear button.
               Obx(() {
                 final isAssistant =
                     ctrl.state.midasMode.value == MidasMode.assistant;
@@ -43,15 +46,15 @@ class InputBarWidget extends StatelessWidget {
                           maxLines: 5,
                           keyboardType: TextInputType.multiline,
                           controller: ctrl.state.searchTextEditing,
-                          cursorColor: theme.colorScheme.surface,
+                          cursorColor: primary,
                           style: AppTextStyles.titleMedium(
-                            color: theme.colorScheme.surface,
+                            color: primary,
                             fontSize: 15,
                           ),
                           decoration: InputDecoration(
                             hintText: 'askMidad'.tr,
                             hintStyle: AppTextStyles.titleMedium(
-                              color: theme.colorScheme.surface,
+                              color: primary.withValues(alpha: 0.4),
                               fontSize: 15,
                             ),
                             border: InputBorder.none,
@@ -77,7 +80,7 @@ class InputBarWidget extends StatelessWidget {
                         ),
                       ),
                     ),
-                    // زر المسح.
+                    // Clear button.
                     if (hasText)
                       IconButton(
                         onPressed: () {
@@ -87,9 +90,7 @@ class InputBarWidget extends StatelessWidget {
                         icon: Icon(
                           Icons.close,
                           size: 18,
-                          color: theme.colorScheme.surface.withValues(
-                            alpha: 0.4,
-                          ),
+                          color: primary.withValues(alpha: 0.4),
                         ),
                       )
                     else
@@ -97,7 +98,7 @@ class InputBarWidget extends StatelessWidget {
                   ],
                 );
               }),
-              // الصف السفلي: زر الإرسال + عنصر جانبي حسب الوضع.
+              // Bottom row: send button + side widget.
               Obx(() {
                 final isAssistant =
                     ctrl.state.midasMode.value == MidasMode.assistant;
@@ -107,7 +108,7 @@ class InputBarWidget extends StatelessWidget {
                         ctrl.state.currentToolName.value.isNotEmpty);
                 return Row(
                   children: [
-                    // زر الإرسال أو مؤشر تحميل أثناء المعالجة.
+                    // Send button or busy spinner.
                     if (isBusy)
                       Padding(
                         padding: const EdgeInsets.all(10),
@@ -116,7 +117,7 @@ class InputBarWidget extends StatelessWidget {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: theme.colorScheme.surface,
+                            color: primary,
                           ),
                         ),
                       )
@@ -124,8 +125,8 @@ class InputBarWidget extends StatelessWidget {
                       IconButton(
                         onPressed: hasText
                             ? () {
-                                final query = ctrl.state.searchTextEditing.text
-                                    .trim();
+                                final query =
+                                    ctrl.state.searchTextEditing.text.trim();
                                 if (query.isEmpty) return;
                                 if (isAssistant) {
                                   ctrl.sendMessage(query);
@@ -139,19 +140,22 @@ class InputBarWidget extends StatelessWidget {
                         icon: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.surface.withValues(
-                              alpha: hasText ? 0.25 : 0.1,
-                            ),
+                            // Active: solid primary fill; inactive: ghost tint.
+                            color: hasText
+                                ? primary
+                                : primary.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(
                             Icons.arrow_upward,
                             size: 18,
-                            color: theme.colorScheme.surface,
+                            color: hasText
+                                ? context.theme.colorScheme.secondary
+                                : primary.withValues(alpha: 0.35),
                           ),
                         ),
                       ),
-                    // العنصر الجانبي: مؤشر الأداة/اختيار النموذج (مساعد) أو فلتر (دلالي).
+                    // Side widget: tool indicator / model selector / section filter.
                     if (isAssistant)
                       Expanded(
                         child: ctrl.state.currentToolName.value.isNotEmpty

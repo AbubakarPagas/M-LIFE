@@ -10,14 +10,16 @@ class AiSearchResults extends StatelessWidget {
     final theme = context.theme;
     final primary = theme.primaryColor;
     final surface = theme.colorScheme.surface;
+    // Light body background — theme secondary is white/cream in all built-in themes.
+    final bodyBg = theme.colorScheme.secondary;
 
     return Scaffold(
-      backgroundColor: primary,
+      backgroundColor: bodyBg,
       body: Column(
         children: [
-          // ── Custom header ────────────────────────────────────────────────
+          // Header keeps the brand primary color as a visual anchor.
           _MidadHeader(primary: primary, surface: surface),
-          // ── Body ─────────────────────────────────────────────────────────
+          // Body on a clean light background.
           Expanded(
             child: SafeArea(
               top: false,
@@ -34,7 +36,7 @@ class AiSearchResults extends StatelessWidget {
     );
   }
 
-  // ── Semantic (vector) mode ─────────────────────────────────────────────────
+  // ── Semantic (vector search) mode ─────────────────────────────────────────
   Widget _buildSemanticMode(BuildContext context) {
     ctrl.ensureInitialized();
     return Stack(
@@ -54,24 +56,29 @@ class AiSearchResults extends StatelessWidget {
     );
   }
 
-  // ── AI assistant mode ──────────────────────────────────────────────────────
+  // ── AI assistant mode ─────────────────────────────────────────────────────
   Widget _buildAssistantMode(BuildContext context) {
     return Obx(() {
       final online = ConnectionController.instance.isOnline;
-      if (!online) {
-        return _buildOfflineState(context);
-      }
+      if (!online) return _buildOfflineState(context);
       return Column(
         children: [
-          Expanded(child: UnifiedAssistantView()),
+          Expanded(
+            child: UnifiedAssistantView(
+              // Pass primary as text color so messages are dark on the light body.
+              textColor: context.theme.primaryColor,
+              iconColor: context.theme.colorScheme.surface,
+            ),
+          ),
           _buildInputArea(context),
         ],
       );
     });
   }
 
+  // ── Offline placeholder ───────────────────────────────────────────────────
   Widget _buildOfflineState(BuildContext context) {
-    final surface = context.theme.colorScheme.surface;
+    final primary = context.theme.primaryColor;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -80,10 +87,7 @@ class AiSearchResults extends StatelessWidget {
         const Gap(8),
         Text(
           'noInternet'.tr,
-          style: AppTextStyles.titleMedium(
-            fontSize: 22,
-            color: surface,
-          ),
+          style: AppTextStyles.titleMedium(fontSize: 22, color: primary),
           textAlign: TextAlign.center,
         ),
         customLottie(LottieConstants.assetsLottieNoInternet, width: 90.0),
@@ -91,22 +95,30 @@ class AiSearchResults extends StatelessWidget {
     );
   }
 
-  // ── Shared input area: InputBarWidget wrapped in a styled surface ──────────
+  // ── Input bar container — floats on the light body background ────────────
   Widget _buildInputArea(BuildContext context) {
+    final theme = context.theme;
     return Container(
       decoration: BoxDecoration(
-        color: context.theme.primaryColor,
+        color: theme.colorScheme.secondary,
         border: Border(
           top: BorderSide(
-            color: context.theme.colorScheme.surface.withValues(alpha: 0.08),
+            color: theme.primaryColor.withValues(alpha: 0.10),
           ),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: theme.primaryColor.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: const Offset(0, -2),
+          ),
+        ],
       ),
       child: InputBarWidget(),
     );
   }
 
-  // ── Content dispatcher ─────────────────────────────────────────────────────
+  // ── Content dispatcher ────────────────────────────────────────────────────
   Widget _buildContent(BuildContext context, AiSearchController ctrl) {
     if (!ctrl.isInitialized.value) {
       return _buildInitializing(context, ctrl);
@@ -117,7 +129,7 @@ class AiSearchResults extends StatelessWidget {
     if (ctrl.state.isLoading.value) {
       return Center(
         child: CircularProgressIndicator(
-          color: context.theme.colorScheme.surface,
+          color: context.theme.primaryColor,
           strokeWidth: 2,
         ),
       );
@@ -134,9 +146,9 @@ class AiSearchResults extends StatelessWidget {
     return _buildGroupedResults(context, ctrl);
   }
 
-  // ── Empty/welcome state ────────────────────────────────────────────────────
+  // ── Empty / welcome state ─────────────────────────────────────────────────
   Widget _buildEmptyState(BuildContext context, AiSearchController ctrl) {
-    final surface = context.theme.colorScheme.surface;
+    final primary = context.theme.primaryColor;
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16),
       child: Column(
@@ -147,7 +159,7 @@ class AiSearchResults extends StatelessWidget {
             'startSearchPrompt'.tr,
             style: AppTextStyles.titleMedium(
               fontSize: 15,
-              color: surface.withValues(alpha: 0.85),
+              color: primary.withValues(alpha: 0.75),
             ),
             textAlign: TextAlign.center,
           ),
@@ -180,12 +192,14 @@ class AiSearchResults extends StatelessWidget {
     String text, {
     bool withArrow = false,
   }) {
+    final primary = context.theme.primaryColor;
     return ContainerButton(
       title: text,
       horizontalPadding: 10.0,
       withArrow: withArrow,
-      backgroundColor: context.theme.colorScheme.surface,
-      titleStyle: AppTextStyles.titleSmall(color: Colors.black),
+      // Chip: soft primary tint so it reads on white without looking garish.
+      backgroundColor: primary.withValues(alpha: 0.08),
+      titleStyle: AppTextStyles.titleSmall(color: primary),
       onPressed: () {
         ctrl.state.searchTextEditing.text = text;
         ctrl.search(text);
@@ -193,12 +207,12 @@ class AiSearchResults extends StatelessWidget {
     );
   }
 
-  // ── Section download prompt ────────────────────────────────────────────────
+  // ── Section download prompt ───────────────────────────────────────────────
   Widget _buildSectionDownloadPrompt(
     BuildContext context,
     AiSearchController ctrl,
   ) {
-    final surface = context.theme.colorScheme.surface;
+    final primary = context.theme.primaryColor;
     final error = context.theme.colorScheme.error;
 
     return Directionality(
@@ -214,10 +228,7 @@ class AiSearchResults extends StatelessWidget {
             const Gap(12),
             Text(
               'midadWelcome'.tr,
-              style: AppTextStyles.titleMedium(
-                fontSize: 12,
-                color: surface,
-              ),
+              style: AppTextStyles.titleMedium(fontSize: 12, color: primary),
               textAlign: TextAlign.center,
             ),
             const Gap(8),
@@ -225,7 +236,7 @@ class AiSearchResults extends StatelessWidget {
               'midadWelcomeDesc'.tr,
               style: AppTextStyles.titleMedium(
                 fontSize: 14,
-                color: surface.withValues(alpha: 0.7),
+                color: primary.withValues(alpha: 0.7),
               ),
               textAlign: TextAlign.center,
             ),
@@ -234,7 +245,7 @@ class AiSearchResults extends StatelessWidget {
               'midadSelectSections'.tr,
               style: AppTextStyles.titleMedium(
                 fontSize: 14,
-                color: surface.withValues(alpha: 0.9),
+                color: primary.withValues(alpha: 0.9),
               ),
               textAlign: TextAlign.center,
             ),
@@ -247,13 +258,13 @@ class AiSearchResults extends StatelessWidget {
                       children: [
                         Icon(Icons.check_circle_rounded,
                             size: 18,
-                            color: surface.withValues(alpha: 0.6)),
+                            color: primary.withValues(alpha: 0.6)),
                         const Gap(8),
                         Text(
                           'sharedFilesReady'.tr,
                           style: AppTextStyles.titleMedium(
                             fontSize: 13,
-                            color: surface.withValues(alpha: 0.6),
+                            color: primary.withValues(alpha: 0.6),
                           ),
                         ),
                       ],
@@ -294,13 +305,12 @@ class AiSearchResults extends StatelessWidget {
                   child: TextButton.icon(
                     onPressed: () => ctrl.downloadAllSections(ctrl),
                     icon: Icon(Icons.download_rounded,
-                        size: 18,
-                        color: surface.withValues(alpha: 0.8)),
+                        size: 18, color: primary.withValues(alpha: 0.8)),
                     label: Text(
                       'downloadAll'.tr,
                       style: AppTextStyles.titleMedium(
                         fontSize: 14,
-                        color: surface.withValues(alpha: 0.8),
+                        color: primary.withValues(alpha: 0.8),
                       ),
                     ),
                     style: TextButton.styleFrom(
@@ -308,7 +318,7 @@ class AiSearchResults extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                         side: BorderSide(
-                          color: surface.withValues(alpha: 0.2),
+                          color: primary.withValues(alpha: 0.2),
                         ),
                       ),
                     ),
@@ -321,7 +331,7 @@ class AiSearchResults extends StatelessWidget {
               'midadLaterHint'.tr,
               style: AppTextStyles.titleMedium(
                 fontSize: 12,
-                color: surface.withValues(alpha: 0.4),
+                color: primary.withValues(alpha: 0.4),
               ),
               textAlign: TextAlign.center,
             ),
@@ -331,9 +341,9 @@ class AiSearchResults extends StatelessWidget {
     );
   }
 
-  // ── Initializing state ─────────────────────────────────────────────────────
+  // ── Initializing state ────────────────────────────────────────────────────
   Widget _buildInitializing(BuildContext context, AiSearchController ctrl) {
-    final surface = context.theme.colorScheme.surface;
+    final primary = context.theme.primaryColor;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: Column(
@@ -345,17 +355,14 @@ class AiSearchResults extends StatelessWidget {
           const Gap(16),
           Text(
             'initializingMidad'.tr,
-            style: AppTextStyles.titleMedium(
-              fontSize: 15,
-              color: surface,
-            ),
+            style: AppTextStyles.titleMedium(fontSize: 15, color: primary),
           ),
           const Gap(8),
           Text(
             'initializingMidadDesc'.tr,
             style: AppTextStyles.titleMedium(
               fontSize: 13,
-              color: surface.withValues(alpha: 0.5),
+              color: primary.withValues(alpha: 0.5),
             ),
           ),
         ],
@@ -363,9 +370,9 @@ class AiSearchResults extends StatelessWidget {
     );
   }
 
-  // ── No results state ───────────────────────────────────────────────────────
+  // ── No results state ──────────────────────────────────────────────────────
   Widget _buildNoResults(BuildContext context, AiSearchController ctrl) {
-    final surface = context.theme.colorScheme.surface;
+    final primary = context.theme.primaryColor;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
       child: Center(
@@ -373,18 +380,15 @@ class AiSearchResults extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const IconWidget(),
-            Icon(
-              Icons.search_off_rounded,
-              size: 48,
-              color: surface.withValues(alpha: 0.5),
-            ),
+            Icon(Icons.search_off_rounded,
+                size: 48, color: primary.withValues(alpha: 0.5)),
             const Gap(6),
             Text(
               'noResultsFound'.tr,
               style: AppTextStyles.titleMedium(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: surface.withValues(alpha: 0.9),
+                color: primary.withValues(alpha: 0.9),
               ),
             ),
             const Gap(8),
@@ -392,7 +396,7 @@ class AiSearchResults extends StatelessWidget {
               'tryDifferentQuery'.tr,
               style: AppTextStyles.titleMedium(
                 fontSize: 13,
-                color: surface.withValues(alpha: 0.7),
+                color: primary.withValues(alpha: 0.7),
               ),
             ),
           ],
@@ -401,7 +405,7 @@ class AiSearchResults extends StatelessWidget {
     );
   }
 
-  // ── Grouped results ────────────────────────────────────────────────────────
+  // ── Grouped results ───────────────────────────────────────────────────────
   Widget _buildGroupedResults(BuildContext context, AiSearchController ctrl) {
     final query = ctrl.state.searchTextEditing.text.trim().isEmpty
         ? ctrl.state.currentQuery.value
@@ -450,7 +454,9 @@ class AiSearchResults extends StatelessWidget {
     );
   }
 
+  // User question bubble — right-aligned, filled with primary brand color.
   Widget _buildUserQuery(BuildContext context, String query) {
+    final primary = context.theme.primaryColor;
     final surface = context.theme.colorScheme.surface;
     return Align(
       alignment: Alignment.centerRight,
@@ -458,20 +464,27 @@ class AiSearchResults extends StatelessWidget {
         margin: const EdgeInsets.only(right: 20, left: 48),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: surface.withValues(alpha: 0.08),
+          color: primary,
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(16),
             topRight: Radius.circular(16),
             bottomRight: Radius.circular(4),
             bottomLeft: Radius.circular(16),
           ),
-          border: Border.all(color: surface.withValues(alpha: 0.1)),
+          boxShadow: [
+            BoxShadow(
+              color: primary.withValues(alpha: 0.18),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Text(
           query,
           style: AppTextStyles.titleMedium(
             fontSize: 15,
             height: 1.4,
+            // Gold surface accent reads well on the dark primary bubble.
             color: surface,
           ),
         ),
@@ -479,8 +492,9 @@ class AiSearchResults extends StatelessWidget {
     );
   }
 
+  // Inline searching progress row shown while results arrive.
   Widget _buildSearchingIndicator(BuildContext context, String text) {
-    final surface = context.theme.colorScheme.surface;
+    final primary = context.theme.primaryColor;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8),
       child: Row(
@@ -490,7 +504,7 @@ class AiSearchResults extends StatelessWidget {
             height: 14,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: surface.withValues(alpha: 0.3),
+              color: primary.withValues(alpha: 0.4),
             ),
           ),
           const Gap(10),
@@ -498,7 +512,7 @@ class AiSearchResults extends StatelessWidget {
             text,
             style: TextStyle(
               fontSize: 13,
-              color: surface.withValues(alpha: 0.4),
+              color: primary.withValues(alpha: 0.5),
             ),
           ),
         ],
@@ -584,6 +598,7 @@ class AiSearchResults extends StatelessWidget {
     String query,
   ) {
     final introText = _buildIntroText(query, ctrl);
+    final primary = context.theme.primaryColor;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: Directionality(
@@ -595,7 +610,7 @@ class AiSearchResults extends StatelessWidget {
           styleSheet: AppTextStyles.titleMedium(
             fontSize: 15,
             height: 1.6,
-            color: context.theme.canvasColor,
+            color: primary,
           ),
           textDirection: TextDirection.rtl,
           markdownEnabled: true,
@@ -614,6 +629,7 @@ class AiSearchResults extends StatelessWidget {
   ) {
     final introText = _buildIntroText(query, ctrl);
     final plainText = introText.replaceAll('**', '');
+    final primary = context.theme.primaryColor;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: Directionality(
@@ -623,7 +639,7 @@ class AiSearchResults extends StatelessWidget {
           style: AppTextStyles.titleMedium(
             fontSize: 15,
             height: 1.6,
-            color: context.theme.canvasColor,
+            color: primary,
           ),
         ),
       ),
@@ -656,7 +672,7 @@ class AiSearchResults extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Custom Midad header — replaces the generic AppBarWidget
+// Custom Midad header — stays on the dark primary brand color
 // ─────────────────────────────────────────────────────────────────────────────
 class _MidadHeader extends StatelessWidget {
   final Color primary;
@@ -681,7 +697,7 @@ class _MidadHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // ── Back button ──────────────────────────────────────────────────
+          // Back button
           _HeaderBtn(
             onTap: () => Get.back(),
             child: Transform.flip(
@@ -695,7 +711,7 @@ class _MidadHeader extends StatelessWidget {
           ),
           const Gap(10),
 
-          // ── Midad icon + title ───────────────────────────────────────────
+          // Midad icon + title
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -724,7 +740,7 @@ class _MidadHeader extends StatelessWidget {
             ),
           ),
 
-          // ── Action buttons ───────────────────────────────────────────────
+          // Action buttons
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -772,7 +788,7 @@ class _MidadHeader extends StatelessWidget {
   }
 }
 
-/// A compact square button used in the Midad header.
+/// Compact square button used inside the Midad header (on the dark primary bar).
 class _HeaderBtn extends StatelessWidget {
   final VoidCallback onTap;
   final Widget child;

@@ -1,9 +1,13 @@
 part of '../ai_search.dart';
 
-/// واجهة المحادثة الموحَّدة — تجمع القرآن وعلومه والأقسام الشرعية في محادثة واحدة.
+/// Unified assistant conversation view — Quran + Islamic sciences in one chat.
 ///
-/// تحلّ محلّ [AssistantView] و [HeekmahAssistantView] السابقتين. تقرأ من
-/// `state.assistantMessages` (القائمة الموحّدة الوحيدة) وتستدعي `ctrl.sendMessage()`.
+/// Replaces the former AssistantView / HeekmahAssistantView. Reads from
+/// [state.assistantMessages] and delegates sends to [ctrl.sendMessage()].
+///
+/// [textColor] and [iconColor] let the caller supply appropriate colors for
+/// the page background — the AI search page now passes [primaryColor] so
+/// messages are dark and readable on the light body background.
 class UnifiedAssistantView extends StatelessWidget {
   final Color? textColor;
   final Color? iconColor;
@@ -21,19 +25,21 @@ class UnifiedAssistantView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      // محتوى فارغ: شاشة الترحيب + الاقتراحات.
+      // Empty state: welcome screen + suggestion chips.
       if (ctrl.state.isAssistantEmpty &&
           ctrl.state.assistantError.value.isEmpty) {
         return _buildEmptyState(context);
       }
-      // محادثة نشطة: قائمة الرسائل.
+      // Active conversation: message list.
       return _buildConversation(context);
     });
   }
 
-  /// شاشة الترحيب الافتراضية مع اقتراحات متنوعة (قرآنية وشرعية).
+  /// Welcome screen shown before the first message is sent.
   Widget _buildEmptyState(BuildContext context) {
     final theme = context.theme;
+    // Resolve the display tint: caller-supplied → primary (dark on light bg).
+    final tint = textColor ?? theme.primaryColor;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: SingleChildScrollView(
@@ -47,20 +53,18 @@ class UnifiedAssistantView extends StatelessWidget {
               'unifiedWelcomeDesc'.tr,
               style: AppTextStyles.titleMedium(
                 fontSize: 14,
-                color: (textColor ?? theme.colorScheme.surface).withValues(
-                  alpha: 0.7,
-                ),
+                color: tint.withValues(alpha: 0.7),
               ),
               textAlign: TextAlign.center,
             ),
             const Gap(32),
-            // اقتراحات متنوعة: بعضها قرآني، بعضها من الأقسام الشرعية.
+            // Suggestion chips — soft primary tint on the light background.
             Wrap(
               spacing: 8,
               runSpacing: 8,
               alignment: WrapAlignment.center,
               children: _defaultSuggestions
-                  .map((s) => _suggestionChip(context, s))
+                  .map((s) => _suggestionChip(context, s, tint))
                   .toList(),
             ),
             const Gap(32),
@@ -75,12 +79,12 @@ class UnifiedAssistantView extends StatelessWidget {
     );
   }
 
-  Widget _suggestionChip(BuildContext context, String text) {
+  Widget _suggestionChip(BuildContext context, String text, Color tint) {
     return ContainerButton(
       title: text,
       horizontalPadding: 8.0,
-      backgroundColor: context.theme.colorScheme.surface,
-      titleStyle: AppTextStyles.titleSmall(color: Colors.black),
+      backgroundColor: tint.withValues(alpha: 0.08),
+      titleStyle: AppTextStyles.titleSmall(color: tint),
       onPressed: () {
         ctrl.state.searchTextEditing.text = text;
         ctrl.sendMessage(text);
@@ -89,7 +93,7 @@ class UnifiedAssistantView extends StatelessWidget {
     );
   }
 
-  /// قائمة رسائل المحادثة + مؤشر "يفكر".
+  /// Active conversation: ListView of [MessageBubble] items + thinking indicator.
   Widget _buildConversation(BuildContext context) {
     final theme = context.theme;
     return SelectionArea(
@@ -105,21 +109,21 @@ class UnifiedAssistantView extends StatelessWidget {
                   child: ListView.builder(
                     controller: ctrl.assistantScrollController,
                     padding: const EdgeInsets.only(top: 16, bottom: 16),
-                    // +1 للأيقونة في البداية، +1 لمؤشر التفكير في النهاية (إن وُجد).
+                    // +1 for the top icon, +1 for the thinking indicator (if shown).
                     itemCount:
                         ctrl.state.assistantMessages.length +
                         (isInMidad == true ? 1 : 0) +
                         (ctrl.state.isAssistantThinking.value ? 1 : 0),
                     itemBuilder: (context, index) {
-                      // العنصر الأول: الأيقونة (إن كنا في مداد).
                       final iconOffset = isInMidad == true ? 1 : 0;
+                      // First item: Midad icon.
                       if (isInMidad == true && index == 0) {
                         return IconWidget(
                           isOnlineMode: true,
                           iconColor: iconColor,
                         );
                       }
-                      // العنصر الأخير: مؤشر التفكير.
+                      // Last item (when thinking): inline indicator.
                       final msgCount = ctrl.state.assistantMessages.length;
                       if (ctrl.state.isAssistantThinking.value &&
                           index == iconOffset + msgCount) {
@@ -131,38 +135,27 @@ class UnifiedAssistantView extends StatelessWidget {
                             child: Obx(() {
                               return Row(
                                 mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: .center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Text(
                                     'thinking'.tr,
                                     style: AppTextStyles.titleMedium(
                                       fontSize: 18,
-                                      color:
-                                          textColor ??
-                                          context.theme.colorScheme.surface,
+                                      color: textColor ?? theme.primaryColor,
                                     ),
                                   ),
                                   const Gap(8),
-                                  /* AnimatedDrawingWidget(
-                                    svgPath: SvgPath.svgHomeMidadIcon,
-                                    height: 15,
-                                    width: 30,
-                                    isRepeat: true,
-                                    duration: 3,
-                                    customColor:
-                                        iconColor ?? context.theme.canvasColor,
-                                  ), */
                                 ],
                               );
                             }),
                           ),
                         );
                       }
-                      // بقية العناصر: رسائل المحادثة.
+                      // Regular message items.
                       final msgIndex = index - iconOffset;
                       final message = ctrl.state.assistantMessages[msgIndex];
                       if (message.isTool) return const SizedBox.shrink();
-                      // ابحث عن نص السؤال المرتبط.
+                      // Locate the user question that preceded this assistant reply.
                       String? question;
                       if (message.isAssistant) {
                         for (int i = msgIndex - 1; i >= 0; i--) {
@@ -173,7 +166,7 @@ class UnifiedAssistantView extends StatelessWidget {
                           }
                         }
                       }
-                      // هل هذه آخر رسالة مساعد؟ (لعرضها بحركة streaming).
+                      // Determine if this is the last assistant message (for streaming).
                       bool isLast = false;
                       if (message.isAssistant) {
                         for (
@@ -198,7 +191,7 @@ class UnifiedAssistantView extends StatelessWidget {
                   ),
                 ),
               ),
-              // شريط رسالة الخطأ.
+              // Error banner.
               Obx(() {
                 final err = ctrl.state.assistantError.value;
                 if (err.isEmpty) return const SizedBox.shrink();
@@ -237,7 +230,7 @@ class UnifiedAssistantView extends StatelessWidget {
     );
   }
 
-  /// اقتراحات متنوعة: قرآنية وشرعية لاختبار كلا الخادمين (عربية ثابتة — مداد عربي فقط).
+  /// Fixed Arabic suggestions — Midad is an Arabic-only assistant.
   static const List<String> _defaultSuggestions = [
     'ما تفسير آية الكرسي في تفسير السعدي؟',
     'أحاديث عن الصبر',
