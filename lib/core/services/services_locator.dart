@@ -14,6 +14,7 @@ import '/presentation/controllers/daily_ayah_controller.dart';
 import '/presentation/controllers/general/general_controller.dart';
 import '/presentation/controllers/settings_controller.dart';
 import '/presentation/controllers/theme_controller.dart';
+import '../../presentation/controllers/auth/auth_controller.dart';
 import '../../presentation/pages/adhkar/controller/adhkar_controller.dart';
 import '../../presentation/pages/adhkar_dua/controller/adhkar_dua_controller.dart';
 // import '../../presentation/pages/books/controller/books_controller.dart';
@@ -52,6 +53,10 @@ class ServicesLocator {
     // Controllers
     sl.registerLazySingleton<ThemeController>(
       () => Get.put<ThemeController>(ThemeController(), permanent: true),
+    );
+
+    sl.registerLazySingleton<AuthController>(
+      () => Get.put<AuthController>(AuthController(), permanent: true),
     );
 
     sl.registerLazySingleton<GeneralController>(

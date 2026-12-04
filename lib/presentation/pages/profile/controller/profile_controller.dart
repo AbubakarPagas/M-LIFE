@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/services/languages/app_constants.dart';
 import '../../../../core/services/languages/language_models.dart';
+import '../../../../presentation/controllers/auth/auth_controller.dart';
 import '../../../../presentation/controllers/theme_controller.dart';
 import '../../tasbih/controller/tasbih_controller.dart';
 
@@ -24,9 +25,11 @@ class ProfileController extends GetxController {
   static ProfileController get instance =>
       GetInstance().putOrFind(() => ProfileController());
 
-  // ── User identity ────────────────────────────────────────────────────────
-  final RxString userName = 'Muslim'.obs;
-  final RxString userEmail = 'user@example.com'.obs;
+  // ── User identity ─────────────────────────────────────────────────────────
+  // These are used for local profile data (editable fields beyond what
+  // Firebase/Google provides, e.g. Islamic preferences).
+  final RxString _localUserName = 'Muslim'.obs;
+  final RxString _localUserEmail = ''.obs;
   final RxBool isPremium = false.obs;
 
   // ── Worship stats ────────────────────────────────────────────────────────
@@ -44,9 +47,45 @@ class ProfileController extends GetxController {
   final RxString translation = 'Sahih International'.obs;
   final RxString azanVoice = 'Makkah Azan'.obs;
 
+  // ── Computed display values ───────────────────────────────────────────────
+
+  /// Returns the Firebase display name when logged in, otherwise local name.
+  /// This is wrapped in an Rx getter so Obx can track local changes too.
+  String get userName {
+    // Access local name reactively so Obx picks up changes
+    final local = _localUserName.value;
+    try {
+      final auth = Get.find<AuthController>();
+      if (auth.isAuthenticated && auth.displayName.isNotEmpty) {
+        return auth.displayName;
+      }
+    } catch (_) {}
+    return local;
+  }
+
+  /// Returns the Firebase email when logged in, otherwise local email.
+  String get userEmail {
+    final local = _localUserEmail.value;
+    try {
+      final auth = Get.find<AuthController>();
+      if (auth.isAuthenticated && auth.email.isNotEmpty) {
+        return auth.email;
+      }
+    } catch (_) {}
+    return local.isEmpty ? '' : local;
+  }
+
+  /// Returns the Google profile photo URL when logged in.
+  String? get photoURL {
+    try {
+      final auth = Get.find<AuthController>();
+      if (auth.isAuthenticated) return auth.photoURL;
+    } catch (_) {}
+    return null;
+  }
+
   // ── Convenience getters ───────────────────────────────────────────────────
   ThemeController get themeCtrl => Get.find<ThemeController>();
-  // SettingsController get settingsCtrl => Get.find<SettingsController>();
 
   int get tasbihAllTime {
     try {
@@ -56,11 +95,7 @@ class ProfileController extends GetxController {
     }
   }
 
-  String get currentLanguageName =>
-      'English'; // settingsCtrl.languageName.value.isEmpty
-  //?
-  //  'English';
-  // : settingsCtrl.languageName.value;
+  String get currentLanguageName => 'English';
 
   List<LanguageModel> get availableLanguages => AppConstants.languages;
 
@@ -73,10 +108,26 @@ class ProfileController extends GetxController {
 
   // ── Public actions ────────────────────────────────────────────────────────
 
-  void updateProfile({required String name, required String email}) {
-    userName.value = name.trim().isEmpty ? 'Muslim' : name.trim();
-    userEmail.value = email.trim();
-    _persist();
+  /// Updates the locally stored profile (used for guest mode or supplemental
+  /// info not covered by Firebase).  For authenticated users the name is
+  /// also pushed to Firebase via [AuthController.updateDisplayName].
+  Future<void> updateProfile({
+    required String name,
+    required String email,
+  }) async {
+    final trimmedName = name.trim().isEmpty ? 'Muslim' : name.trim();
+    _localUserName.value = trimmedName;
+    _localUserEmail.value = email.trim();
+
+    // If authenticated, also push the name change to Firebase/Firestore
+    try {
+      final auth = Get.find<AuthController>();
+      if (auth.isAuthenticated && trimmedName.isNotEmpty) {
+        await auth.updateDisplayName(trimmedName);
+      }
+    } catch (_) {}
+
+    await _persist();
   }
 
   void togglePremium() {
@@ -118,8 +169,15 @@ class ProfileController extends GetxController {
   }
 
   Future<void> logout() async {
-    userName.value = 'Muslim';
-    userEmail.value = 'user@example.com';
+    // Sign out from Firebase
+    try {
+      final auth = Get.find<AuthController>();
+      await auth.signOut();
+    } catch (_) {}
+
+    // Reset local profile to defaults
+    _localUserName.value = 'Muslim';
+    _localUserEmail.value = '';
     isPremium.value = false;
     await _persist();
   }
@@ -128,8 +186,8 @@ class ProfileController extends GetxController {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    userName.value = prefs.getString(_kUserNameKey) ?? 'Muslim';
-    userEmail.value = prefs.getString(_kUserEmailKey) ?? 'user@example.com';
+    _localUserName.value = prefs.getString(_kUserNameKey) ?? 'Muslim';
+    _localUserEmail.value = prefs.getString(_kUserEmailKey) ?? '';
     isPremium.value = prefs.getBool(_kIsPremiumKey) ?? false;
     prayerStreak.value = prefs.getInt(_kPrayerStreakKey) ?? 7;
     quranSessions.value = prefs.getInt(_kQuranSessionsKey) ?? 14;
@@ -147,8 +205,8 @@ class ProfileController extends GetxController {
   Future<void> _persist() async {
     final prefs = await SharedPreferences.getInstance();
     await Future.wait([
-      prefs.setString(_kUserNameKey, userName.value),
-      prefs.setString(_kUserEmailKey, userEmail.value),
+      prefs.setString(_kUserNameKey, _localUserName.value),
+      prefs.setString(_kUserEmailKey, _localUserEmail.value),
       prefs.setBool(_kIsPremiumKey, isPremium.value),
       prefs.setBool(_kNotificationsKey, notificationsOn.value),
       prefs.setString(_kCalcMethodKey, calcMethod.value),

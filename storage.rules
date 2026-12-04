@@ -1,0 +1,38 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Firebase Storage Security Rules — Misbah Path
+// Deploy with: firebase deploy --only storage
+// ─────────────────────────────────────────────────────────────────────────────
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ── Profile pictures ─────────────────────────────────────────────────────
+    // Path: /users/{uid}/profile/{fileName}
+    // - Authenticated users can read anyone's profile picture (for public display)
+    // - Users can only upload/delete their own profile picture
+    // - Max 5 MB, images only
+    match /users/{uid}/profile/{fileName} {
+      allow read: if request.auth != null;
+
+      allow write: if request.auth != null
+          && request.auth.uid == uid
+          && request.resource.size <= 5 * 1024 * 1024
+          && request.resource.contentType.matches('image/.*');
+    }
+
+    // ── Feed post images ─────────────────────────────────────────────────────
+    // Path: /feed/{postId}/{fileName}
+    // - Anyone can read published post images (public feed content)
+    // - Only admin writes (via Firebase Admin SDK / Cloud Functions)
+    match /feed/{postId}/{fileName} {
+      allow read: if true;
+      allow write: if false; // Admin SDK only
+    }
+
+    // ── Deny all other access ─────────────────────────────────────────────────
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

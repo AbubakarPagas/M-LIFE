@@ -18,15 +18,15 @@ class AiSearchResults extends StatelessWidget {
       body: Column(
         children: [
           // Header keeps the brand primary color as a visual anchor.
-          _MidadHeader(primary: primary, surface: surface),
+          _MidadHeader(primary: bodyBg, surface: surface),
           // Body on a clean light background.
           Expanded(
             child: SafeArea(
               top: false,
               child: Obx(() {
-                if (ctrl.state.midasMode.value == MidasMode.assistant) {
+                /* if (ctrl.state.midasMode.value == MidasMode.assistant) {
                   return _buildAssistantMode(context);
-                }
+                } */
                 return _buildSemanticMode(context);
               }),
             ),

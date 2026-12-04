@@ -96,7 +96,8 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
 
             if (state == FinanceLoadState.loading) {
               return SafeArea(
-                child: Padding(
+                child: SingleChildScrollView(
+                  physics: const NeverScrollableScrollPhysics(),
                   padding: EdgeInsets.symmetric(
                     horizontal: 18.w,
                     vertical: 20.h,
@@ -121,7 +122,7 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                 slivers: [
                   // ── Immersive hero app bar ──────────────────────────────
                   _buildHeroAppBar(cs, isDark),
-                  // ── Body content ───────────────────────────────────────
+                  // ── Daily tip + search bar ──────────────────────────────
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 18.w),
@@ -129,7 +130,6 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SizedBox(height: 18.h),
-                          // Daily tip
                           FadeTransition(
                             opacity: _headerFade,
                             child: SlideTransition(
@@ -146,7 +146,6 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                             ),
                           ),
                           SizedBox(height: 16.h),
-                          // Search bar
                           FinanceSearchBar(onChanged: _ctrl.setSearch),
                           SizedBox(height: 14.h),
                         ],
@@ -161,10 +160,7 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                       maxH: 52.h,
                       child: Container(
                         color: cs.secondary,
-                        padding: EdgeInsets.only(
-                          bottom: 8.h,
-                          top: 2.h,
-                        ),
+                        padding: EdgeInsets.only(bottom: 8.h, top: 2.h),
                         child: Obx(
                           () => CategoryChipBar(
                             selected: _ctrl.selectedCategory.value,
@@ -174,13 +170,104 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                       ),
                     ),
                   ),
-                  // ── Tips list ───────────────────────────────────────────
-                  SliverPadding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 18.w,
-                      vertical: 14.h,
-                    ),
-                    sliver: _TipsSliver(ctrl: _ctrl),
+                  // ── Tips list (reactive, inside SliverToBoxAdapter) ─────
+                  SliverToBoxAdapter(
+                    child: Obx(() {
+                      final tips = _ctrl.visibleTips;
+
+                      if (tips.isEmpty) {
+                        return Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 18.w,
+                            vertical: 14.h,
+                          ),
+                          child: _EmptyTips(ctrl: _ctrl, cs: cs),
+                        );
+                      }
+
+                      return Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 18.w,
+                          vertical: 14.h,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Count header
+                            Padding(
+                              padding: EdgeInsets.only(bottom: 12.h),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 4.w,
+                                    height: 16.h,
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        colors: [_kGold, _kGoldDeep],
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                      ),
+                                      borderRadius: BorderRadius.circular(2.r),
+                                    ),
+                                  ),
+                                  SizedBox(width: 8.w),
+                                  Text(
+                                    '${tips.length} tip${tips.length != 1 ? 's' : ''}',
+                                    style: TextStyle(
+                                      fontFamily: 'kufi',
+                                      fontSize: 13.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: theme.hintColor,
+                                    ),
+                                  ),
+                                  if (_ctrl.selectedCategory.value !=
+                                      FinanceCategory.all) ...[
+                                    SizedBox(width: 6.w),
+                                    Text(
+                                      '· ${_ctrl.selectedCategory.value.label}',
+                                      style: TextStyle(
+                                        fontFamily: 'kufi',
+                                        fontSize: 12.sp,
+                                        color:
+                                            cs.primary.withValues(alpha: 0.50),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            // Tip cards
+                            AnimationLimiter(
+                              child: Column(
+                                children: tips
+                                    .asMap()
+                                    .entries
+                                    .map(
+                                      (e) =>
+                                          AnimationConfiguration.staggeredList(
+                                        position: e.key,
+                                        duration:
+                                            const Duration(milliseconds: 380),
+                                        child: SlideAnimation(
+                                          verticalOffset: 20.h,
+                                          child: FadeInAnimation(
+                                            child: FinanceTipCard(
+                                              tip: e.value,
+                                              onBookmark: () =>
+                                                  _ctrl.toggleBookmark(
+                                                      e.value.id),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
                   ),
                   // ── Scripture carousel ──────────────────────────────────
                   SliverToBoxAdapter(
@@ -207,10 +294,10 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                   ),
                   SliverToBoxAdapter(child: SizedBox(height: 20.h)),
                   // ── Related tools ───────────────────────────────────────
-                  const SliverToBoxAdapter(
+                  SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 18),
-                      child: RelatedToolsSection(),
+                      padding: EdgeInsets.symmetric(horizontal: 18.w),
+                      child: const RelatedToolsSection(),
                     ),
                   ),
                   SliverToBoxAdapter(child: SizedBox(height: 48.h)),
@@ -583,94 +670,6 @@ class _StatChip extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Tips rendered as a sliver (avoids Column inside SliverList)
-// ─────────────────────────────────────────────────────────────────────────────
-class _TipsSliver extends StatelessWidget {
-  final HalalFinanceController ctrl;
-  const _TipsSliver({required this.ctrl});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
-    return Obx(() {
-      final tips = ctrl.visibleTips;
-
-      if (tips.isEmpty) {
-        return SliverToBoxAdapter(child: _EmptyTips(ctrl: ctrl, cs: cs));
-      }
-
-      return SliverList(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            // Header row
-            if (index == 0) {
-              return Padding(
-                padding: EdgeInsets.only(bottom: 12.h),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 4.w,
-                      height: 16.h,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [_kGold, _kGoldDeep],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
-                        borderRadius: BorderRadius.circular(2.r),
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Text(
-                      '${tips.length} tip${tips.length != 1 ? 's' : ''}',
-                      style: TextStyle(
-                        fontFamily: 'kufi',
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w700,
-                        color: Theme.of(context).hintColor,
-                      ),
-                    ),
-                    if (ctrl.selectedCategory.value != FinanceCategory.all) ...[
-                      SizedBox(width: 6.w),
-                      Text(
-                        '· ${ctrl.selectedCategory.value.label}',
-                        style: TextStyle(
-                          fontFamily: 'kufi',
-                          fontSize: 12.sp,
-                          color: cs.primary.withValues(alpha: 0.50),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              );
-            }
-
-            // Tip card
-            final tipIndex = index - 1;
-            return AnimationConfiguration.staggeredList(
-              position: tipIndex,
-              duration: const Duration(milliseconds: 380),
-              child: SlideAnimation(
-                verticalOffset: 20.h,
-                child: FadeInAnimation(
-                  child: FinanceTipCard(
-                    tip: tips[tipIndex],
-                    onBookmark: () => ctrl.toggleBookmark(tips[tipIndex].id),
-                  ),
-                ),
-              ),
-            );
-          },
-          childCount: tips.length + 1, // +1 for header
-        ),
-      );
-    });
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
 // Scripture carousel — properly bounded
 // ─────────────────────────────────────────────────────────────────────────────
 class _ScriptureCarousel extends StatelessWidget {
@@ -936,13 +935,16 @@ class _ChipBarDelegate extends SliverPersistentHeaderDelegate {
       color: Theme.of(context).colorScheme.secondary,
       elevation: shrinkOffset > 0 ? 1 : 0,
       shadowColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-      child: child,
+      child: SizedBox(
+        height: maxH,
+        child: child,
+      ),
     );
   }
 
   @override
   bool shouldRebuild(_ChipBarDelegate old) =>
-      old.minH != minH || old.maxH != maxH;
+      old.minH != minH || old.maxH != maxH || old.child != child;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

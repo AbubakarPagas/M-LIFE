@@ -1,22 +1,25 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // UmmahFeedController — GetX controller for the Ummah Feed
+// Now backed by Firestore with local fallback.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:get/get.dart';
 
 import '../data/datasources/feed_local_datasource.dart';
 import '../data/models/feed_post_model.dart';
-import '../data/repositories/feed_repository.dart';
+import '../data/repositories/feed_firestore_repository.dart';
+
+export '../data/models/feed_post_model.dart';
 
 enum FeedLoadState { loading, loaded, error }
 
 class UmmahFeedController extends GetxController {
   static UmmahFeedController get instance => Get.find<UmmahFeedController>();
 
-  final FeedRepository _repo;
+  final FeedFirestoreRepository _repo;
 
-  UmmahFeedController({FeedRepository? repo})
-      : _repo = repo ?? FeedRepository();
+  UmmahFeedController({FeedFirestoreRepository? repo})
+      : _repo = repo ?? FeedFirestoreRepository();
 
   // ── State ─────────────────────────────────────────────────────────────────
   final Rx<FeedLoadState> loadState = FeedLoadState.loading.obs;
@@ -53,6 +56,8 @@ class UmmahFeedController extends GetxController {
     loadState.value = FeedLoadState.loading;
     _page = 0;
     hasMore.value = true;
+    _repo.resetCursors();
+
     try {
       final results = await Future.wait([
         _repo.getFeedPosts(

@@ -1,0 +1,77 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Firestore Security Rules — Misbah Path
+// Deploy with: firebase deploy --only firestore:rules
+// ─────────────────────────────────────────────────────────────────────────────
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper functions ────────────────────────────────────────────────────
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function isValidUserProfile() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['uid', 'email', 'displayName'])
+          && data.uid is string
+          && data.email is string
+          && data.displayName is string
+          && data.displayName.size() <= 100
+          && data.email.size() <= 320;
+    }
+
+    function isValidFeedPost() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['title', 'description', 'authorName', 'status', 'publishedAt', 'category', 'type'])
+          && data.title is string
+          && data.title.size() > 0
+          && data.title.size() <= 300
+          && data.description is string
+          && data.description.size() <= 2000
+          && data.status in ['published', 'draft', 'archived']
+          && data.category is string
+          && data.type is string;
+    }
+
+    // ── Users collection ────────────────────────────────────────────────────
+    // - Authenticated users can read their own profile
+    // - Authenticated users can create/update only their own profile
+    // - Users cannot modify uid, createdAt, or isPremium (Premium set server-side)
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+          && isValidUserProfile()
+          && request.resource.data.uid == request.auth.uid;
+
+      allow update: if isOwner(uid)
+          && isValidUserProfile()
+          && request.resource.data.uid == resource.data.uid   // uid immutable
+          && request.resource.data.isPremium == resource.data.isPremium; // isPremium set server-side only
+    }
+
+    // ── Ummah Feed collection ────────────────────────────────────────────────
+    // - Anyone (including guests) can read published posts
+    // - Unpublished (draft/archived) posts are hidden from unauthenticated users
+    // - Only authenticated admin users can write posts (write requires server-side admin SDK)
+    match /ummahFeed/{postId} {
+      allow read: if resource.data.status == 'published'
+                  || isAuthenticated();
+
+      // All writes are done through Firebase Admin SDK / Cloud Functions
+      allow write: if false;
+    }
+
+    // ── Deny all other access ───────────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "703559324063",
+    "project_id": "misbahpath-3e5d3",
+    "storage_bucket": "misbahpath-3e5d3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:703559324063:android:cac8475a38fe61abebadaa",
+        "android_client_info": {
+          "package_name": "com.misbah.path"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSDWMrawnSUbJBJEibPOuvrYqLBUWKDTA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

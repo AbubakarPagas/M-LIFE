@@ -13,7 +13,7 @@ import 'profile_header.dart' show kGold;
 
 class ProfileSectionCard extends StatelessWidget {
   final String title;
-  final String? arabicTitle;
+  // final String? arabicTitle;
   final IconData titleIcon;
   final List<Widget> children;
   final Color? iconColor;
@@ -23,7 +23,7 @@ class ProfileSectionCard extends StatelessWidget {
     required this.title,
     required this.titleIcon,
     required this.children,
-    this.arabicTitle,
+    // this.arabicTitle,
     this.iconColor,
   });
 
@@ -97,17 +97,6 @@ class ProfileSectionCard extends StatelessWidget {
                         letterSpacing: 0.1,
                       ),
                     ),
-                    if (arabicTitle != null)
-                      Text(
-                        arabicTitle!,
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(
-                          fontFamily: 'naskh',
-                          fontSize: 11.sp,
-                          color: kGold.withValues(alpha: isDark ? 0.70 : 0.60),
-                          height: 1.2,
-                        ),
-                      ),
                   ],
                 ),
               ),

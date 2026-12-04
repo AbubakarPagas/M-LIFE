@@ -1,13 +1,16 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// profile_header.dart  — Minimal centred profile header, no card background
+// profile_header.dart  — Profile header with guest/authenticated states
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:avatar_glow/avatar_glow.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../../presentation/controllers/auth/auth_controller.dart';
 import '../controller/profile_controller.dart';
+import 'islamic_login_sheet.dart';
 
 // ── Shared colour tokens ───────────────────────────────────────────────────────
 const kGold       = Color(0xffCDAD80);
@@ -26,91 +29,168 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ctrl   = Get.find<ProfileController>();
+    final profileCtrl = Get.find<ProfileController>();
     final cs     = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final nameColor  = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final emailColor = (isDark ? Colors.white : Colors.black)
-        .withValues(alpha: 0.42);
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: Obx(
-        () => Column(
+    // Safe lookup — if AuthController isn't ready yet, fall back to guest UI
+    AuthController? authCtrl;
+    try {
+      authCtrl = Get.find<AuthController>();
+    } catch (_) {}
+
+    // No AuthController at all — show guest sign-in state directly
+    if (authCtrl == null) {
+      return _buildGuestUI(context, cs, isDark, null);
+    }
+
+    return Obx(() {
+      // While loading (Firebase stream hasn't fired yet) also show guest UI
+      if (authCtrl!.status.value == AuthStatus.loading) {
+        return _buildGuestUI(context, cs, isDark, authCtrl);
+      }
+
+      final isAuthenticated = authCtrl.isAuthenticated;
+
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // ── Avatar ──────────────────────────────────────────────────
-            AvatarGlow(
-              duration: const Duration(seconds: 2),
-              glowColor: kGold,
-              glowRadiusFactor: 0.20,
-              repeat: true,
-              startDelay: const Duration(milliseconds: 400),
-              child: _AvatarRing(),
-            ),
+            if (isAuthenticated)
+              _AuthenticatedAvatar(photoURL: authCtrl.photoURL)
+            else
+              _GuestAvatar(),
+
             SizedBox(height: 10.h),
 
-            // ── Name ────────────────────────────────────────────────────
-            Text(
-              ctrl.userName.value,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'kufi',
-                fontSize: 20.sp,
-                fontWeight: FontWeight.w800,
-                color: nameColor,
-                height: 1.2,
+            if (isAuthenticated) ...[
+              Text(
+                authCtrl.displayName.isNotEmpty
+                    ? authCtrl.displayName
+                    : profileCtrl.userName,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'kufi',
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.w800,
+                  color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+                  height: 1.2,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            SizedBox(height: 4.h),
-
-            // ── Email ────────────────────────────────────────────────────
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.email_outlined,
-                  size: 11.r,
-                  color: emailColor,
-                ),
-                SizedBox(width: 4.w),
-                Flexible(
-                  child: Text(
-                    ctrl.userEmail.value,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'kufi',
-                      fontSize: 11.sp,
-                      color: emailColor,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+              SizedBox(height: 4.h),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.email_outlined,
+                    size: 11.r,
+                    color: (isDark ? Colors.white : Colors.black)
+                        .withValues(alpha: 0.42),
                   ),
-                ),
-              ],
-            ),
-            SizedBox(height: 14.h),
-
-            // ── Edit pill button ─────────────────────────────────────────
-            _EditProfileButton(
-              onTap: () => _showEditSheet(context, ctrl),
-              cs: cs,
-              isDark: isDark,
-            ),
+                  SizedBox(width: 4.w),
+                  Flexible(
+                    child: Text(
+                      authCtrl.email,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'kufi',
+                        fontSize: 11.sp,
+                        color: (isDark ? Colors.white : Colors.black)
+                            .withValues(alpha: 0.42),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 14.h),
+              _EditProfileButton(
+                onTap: () => _showEditSheet(context, profileCtrl, authCtrl!),
+                cs: cs,
+                isDark: isDark,
+              ),
+            ] else
+              ..._guestContent(context, cs, isDark, authCtrl),
           ],
         ),
+      );
+    });
+  }
+
+  /// Guest greeting + sign-in pill — extracted so both the Obx and the
+  /// no-auth-controller path can reuse the same layout.
+  Widget _buildGuestUI(
+    BuildContext context,
+    ColorScheme cs,
+    bool isDark,
+    AuthController? authCtrl,
+  ) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _GuestAvatar(),
+          SizedBox(height: 10.h),
+          ..._guestContent(context, cs, isDark, authCtrl),
+        ],
       ),
     );
   }
 
+  List<Widget> _guestContent(
+    BuildContext context,
+    ColorScheme cs,
+    bool isDark,
+    AuthController? authCtrl,
+  ) {
+    return [
+      Text(
+        'Welcome, Guest',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontFamily: 'kufi',
+          fontSize: 18.sp,
+          fontWeight: FontWeight.w700,
+          color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+        ),
+      ),
+      SizedBox(height: 4.h),
+      Text(
+        'Sign in to unlock your full journey',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontFamily: 'kufi',
+          fontSize: 11.sp,
+          color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.42),
+        ),
+      ),
+      SizedBox(height: 16.h),
+      _SignInPillButton(
+        isDark: isDark,
+        cs: cs,
+        onTap: () => IslamicLoginSheet.show(context),
+      ),
+    ];
+  }
+
   // ── Edit bottom sheet ──────────────────────────────────────────────────────
 
-  void _showEditSheet(BuildContext context, ProfileController ctrl) {
-    final nameCtrl  = TextEditingController(text: ctrl.userName.value);
-    final emailCtrl = TextEditingController(text: ctrl.userEmail.value);
-    final cs        = Theme.of(context).colorScheme;
+  void _showEditSheet(
+    BuildContext context,
+    ProfileController profileCtrl,
+    AuthController authCtrl,
+  ) {
+    final nameCtrl = TextEditingController(
+      text: authCtrl.isAuthenticated
+          ? authCtrl.displayName
+          : profileCtrl.userName,
+    );
+    final cs = Theme.of(context).colorScheme;
 
     Get.bottomSheet(
       Container(
@@ -160,14 +240,33 @@ class ProfileHeader extends StatelessWidget {
               label: 'Full Name',
               icon: Icons.person_outline_rounded,
             ),
-            SizedBox(height: 12.h),
-            _EditField(
-              controller: emailCtrl,
-              label: 'Email Address',
-              icon: Icons.email_outlined,
-              keyboardType: TextInputType.emailAddress,
-            ),
-            SizedBox(height: 22.h),
+            SizedBox(height: 8.h),
+            // Email is read-only for Google accounts
+            if (authCtrl.isAuthenticated)
+              Padding(
+                padding: EdgeInsets.only(bottom: 8.h),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline_rounded,
+                      size: 12.r,
+                      color: cs.primary.withValues(alpha: 0.5),
+                    ),
+                    SizedBox(width: 6.w),
+                    Flexible(
+                      child: Text(
+                        'Email is managed by your Google account.',
+                        style: TextStyle(
+                          fontFamily: 'kufi',
+                          fontSize: 10.5.sp,
+                          color: Theme.of(context).hintColor.withValues(alpha: 0.5),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            SizedBox(height: 14.h),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -179,10 +278,12 @@ class ProfileHeader extends StatelessWidget {
                   ),
                   elevation: 0,
                 ),
-                onPressed: () {
-                  ctrl.updateProfile(
+                onPressed: () async {
+                  await profileCtrl.updateProfile(
                     name: nameCtrl.text,
-                    email: emailCtrl.text,
+                    email: authCtrl.isAuthenticated
+                        ? authCtrl.email
+                        : profileCtrl.userEmail,
                   );
                   Get.back();
                 },
@@ -205,52 +306,149 @@ class ProfileHeader extends StatelessWidget {
   }
 }
 
-// ── Avatar ring ────────────────────────────────────────────────────────────────
+// ── Authenticated avatar (Google profile photo or fallback icon) ───────────────
 
-class _AvatarRing extends StatelessWidget {
+class _AuthenticatedAvatar extends StatelessWidget {
+  final String? photoURL;
+  const _AuthenticatedAvatar({this.photoURL});
+
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        // Gold sweep ring
-       /*  Container(
-          width: 90.r,
-          height: 90.r,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: SweepGradient(
-              colors: [kGold, kGoldLight, kGold, kGoldDeep, kGold],
-            ),
-          ),
-        ), */
-        // Avatar
-        Container(
-          width: 95.r,
-          height: 95.r,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: kGold.withValues(alpha: 0.45),
-              width: 2,
-            ),
-          ),
-          child: CircleAvatar(
-            radius: 34.r,
-            backgroundColor: kGold.withValues(alpha: 0.08),
-            child: ClipOval(
-              child: Image.asset(
-                'assets/images/account.png',
-                fit: BoxFit.cover,
-                width: 90.r,
-                height: 90.r,
-                errorBuilder: (_, e, s) =>
-                    Icon(Icons.person_rounded, size: 34.r, color: kGold),
-              ),
-            ),
+    return AvatarGlow(
+      duration: const Duration(seconds: 2),
+      glowColor: kGold,
+      glowRadiusFactor: 0.20,
+      repeat: true,
+      startDelay: const Duration(milliseconds: 400),
+      child: Container(
+        width: 95.r,
+        height: 95.r,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: kGold.withValues(alpha: 0.55),
+            width: 2.5,
           ),
         ),
-      ],
+        child: ClipOval(
+          child: photoURL != null && photoURL!.isNotEmpty
+              ? CachedNetworkImage(
+                  imageUrl: photoURL!,
+                  fit: BoxFit.cover,
+                  placeholder: (_, __) => Container(
+                    color: kGold.withValues(alpha: 0.08),
+                    child: Icon(
+                      Icons.person_rounded,
+                      size: 36.r,
+                      color: kGold,
+                    ),
+                  ),
+                  errorWidget: (_, __, ___) => Container(
+                    color: kGold.withValues(alpha: 0.08),
+                    child: Icon(
+                      Icons.person_rounded,
+                      size: 36.r,
+                      color: kGold,
+                    ),
+                  ),
+                )
+              : Container(
+                  color: kGold.withValues(alpha: 0.08),
+                  child: Icon(
+                    Icons.person_rounded,
+                    size: 36.r,
+                    color: kGold,
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Guest avatar ──────────────────────────────────────────────────────────────
+
+class _GuestAvatar extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      width: 90.r,
+      height: 90.r,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: isDark
+            ? kGold.withValues(alpha: 0.10)
+            : kGold.withValues(alpha: 0.07),
+        border: Border.all(
+          color: kGold.withValues(alpha: 0.30),
+          width: 2,
+        ),
+      ),
+      child: Icon(
+        Icons.person_outline_rounded,
+        size: 42.r,
+        color: kGold.withValues(alpha: 0.65),
+      ),
+    );
+  }
+}
+
+// ── Sign-in pill button (opens the Islamic login sheet) ───────────────────────
+
+class _SignInPillButton extends StatelessWidget {
+  final bool isDark;
+  final ColorScheme cs;
+  final VoidCallback onTap;
+
+  const _SignInPillButton({
+    required this.isDark,
+    required this.cs,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 22.w, vertical: 12.h),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              cs.primary,
+              cs.primary.withValues(alpha: 0.80),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(30.r),
+          boxShadow: [
+            BoxShadow(
+              color: cs.primary.withValues(alpha: 0.35),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.login_rounded, color: Colors.white, size: 15.r),
+            SizedBox(width: 8.w),
+            Text(
+              'Sign In',
+              style: TextStyle(
+                fontFamily: 'kufi',
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+                letterSpacing: 0.2,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

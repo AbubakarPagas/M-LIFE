@@ -8,6 +8,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../presentation/controllers/auth/auth_controller.dart';
+
 import '../../../../core/utils/toast/islamic_toast.dart';
 import '../../../../presentation/controllers/theme_controller.dart';
 import '../controller/profile_controller.dart';
@@ -26,67 +28,73 @@ class AccountSettingsSection extends StatelessWidget {
     final ctrl = Get.find<ProfileController>();
     final cs   = Theme.of(context).colorScheme;
 
-    return ProfileSectionCard(
-      title: 'Account & Security',
-      arabicTitle: 'الحساب والأمان',
-      titleIcon: Icons.shield_rounded,
-      iconColor: cs.primary,
-      children: [
-        ProfileTile(
-          icon: Icons.person_outline_rounded,
-          title: 'Edit Profile',
-          subtitle: 'Update your name and email',
-          iconColor: cs.primary,
-          onTap: () => _showEditDialog(context, ctrl),
-        ),
-        ProfileTile(
-          icon: Icons.lock_outline_rounded,
-          title: 'Change Password',
-          subtitle: 'Update your account password',
-          iconColor: const Color(0xff6C63FF),
-          onTap: () => _showPasswordDialog(context),
-        ),
-        ProfileTile(
-          icon: Icons.language_rounded,
-          title: 'Language',
-          subtitle: ctrl.currentLanguageName,
-          iconColor: kEmerald,
-          onTap: () => _showLanguageSheet(context, ctrl),
-        ),
-        ProfileTile(
-          icon: Icons.palette_outlined,
-          title: 'App Theme',
-          subtitle: _themeName(ctrl.themeCtrl.currentTheme),
-          iconColor: kGold,
-          onTap: () => _showThemeSheet(context, ctrl),
-        ),
-        Obx(
-          () => ProfileTile(
-            icon: Icons.notifications_none_rounded,
-            title: 'Notifications',
-            subtitle: ctrl.notificationsOn.value ? 'Enabled' : 'Disabled',
-            iconColor: const Color(0xffFF6B35),
-            trailing: Transform.scale(
-              scale: 0.85,
-              child: Switch.adaptive(
-                value: ctrl.notificationsOn.value,
-                onChanged: (_) => ctrl.toggleNotifications(),
-                activeThumbColor: cs.primary,
-                activeTrackColor: cs.primary.withValues(alpha: 0.28),
-              ),
+    // Safe lookup of AuthController
+    AuthController? authCtrl;
+    try {
+      authCtrl = Get.find<AuthController>();
+    } catch (_) {}
+
+    return Obx(() {
+      final isAuthenticated = authCtrl?.isAuthenticated ?? false;
+
+      return ProfileSectionCard(
+        title: 'Account & Security',
+        // arabicTitle: 'الحساب والأمان',
+        titleIcon: Icons.shield_rounded,
+        iconColor: cs.primary,
+        children: [
+          // Edit Profile — only for authenticated users
+          if (isAuthenticated)
+            ProfileTile(
+              icon: Icons.person_outline_rounded,
+              title: 'Edit Profile',
+              subtitle: 'Update your name',
+              iconColor: cs.primary,
+              onTap: () => _showEditDialog(context, ctrl),
             ),
-            onTap: ctrl.toggleNotifications,
+          // Change Password is removed — Google Sign-In does not use passwords
+          ProfileTile(
+            icon: Icons.language_rounded,
+            title: 'Language',
+            subtitle: ctrl.currentLanguageName,
+            iconColor: kEmerald,
+            onTap: () => _showLanguageSheet(context, ctrl),
           ),
-        ),
-        ProfileTile(
-          icon: Icons.security_rounded,
-          title: 'Privacy & Security',
-          subtitle: 'Manage your data and privacy',
-          iconColor: const Color(0xffE53935),
-          onTap: () {},
-        ),
-      ],
-    );
+          ProfileTile(
+            icon: Icons.palette_outlined,
+            title: 'App Theme',
+            subtitle: _themeName(ctrl.themeCtrl.currentTheme),
+            iconColor: kGold,
+            onTap: () => _showThemeSheet(context, ctrl),
+          ),
+          Obx(
+            () => ProfileTile(
+              icon: Icons.notifications_none_rounded,
+              title: 'Notifications',
+              subtitle: ctrl.notificationsOn.value ? 'Enabled' : 'Disabled',
+              iconColor: const Color(0xffFF6B35),
+              trailing: Transform.scale(
+                scale: 0.85,
+                child: Switch.adaptive(
+                  value: ctrl.notificationsOn.value,
+                  onChanged: (_) => ctrl.toggleNotifications(),
+                  activeThumbColor: cs.primary,
+                  activeTrackColor: cs.primary.withValues(alpha: 0.28),
+                ),
+              ),
+              onTap: ctrl.toggleNotifications,
+            ),
+          ),
+          ProfileTile(
+            icon: Icons.security_rounded,
+            title: 'Privacy & Security',
+            subtitle: 'Manage your data and privacy',
+            iconColor: const Color(0xffE53935),
+            onTap: () {},
+          ),
+        ],
+      );
+    }); // end Obx
   }
 
   String _themeName(AppTheme t) {
@@ -103,8 +111,8 @@ class AccountSettingsSection extends StatelessWidget {
   }
 
   void _showEditDialog(BuildContext context, ProfileController ctrl) {
-    final nameCtrl  = TextEditingController(text: ctrl.userName.value);
-    final emailCtrl = TextEditingController(text: ctrl.userEmail.value);
+    final nameCtrl  = TextEditingController(text: ctrl.userName);
+    final emailCtrl = TextEditingController(text: ctrl.userEmail);
     final cs = Theme.of(context).colorScheme;
     showDialog(
       context: context,
@@ -117,7 +125,7 @@ class AccountSettingsSection extends StatelessWidget {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            /* Text(
               'تعديل الملف',
               textDirection: TextDirection.rtl,
               style: TextStyle(
@@ -125,7 +133,7 @@ class AccountSettingsSection extends StatelessWidget {
                 fontSize: 12.sp,
                 color: kGold,
               ),
-            ),
+            ), */
             Text(
               'Edit Profile',
               style: TextStyle(
@@ -187,49 +195,8 @@ class AccountSettingsSection extends StatelessWidget {
     );
   }
 
-  void _showPasswordDialog(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: cs.primaryContainer,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20.r),
-          side: BorderSide(color: kGold.withValues(alpha: 0.2), width: 1),
-        ),
-        title: Text(
-          'Change Password',
-          style: TextStyle(
-            fontFamily: 'kufi',
-            fontSize: 16.sp,
-            color: Theme.of(context).hintColor,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        content: Text(
-          'Password change requires Firebase Authentication.',
-          style: TextStyle(
-            fontFamily: 'kufi',
-            fontSize: 12.sp,
-            color: Theme.of(context).hintColor.withValues(alpha: 0.65),
-            height: 1.5,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'OK',
-              style: TextStyle(
-                fontFamily: 'kufi',
-                fontSize: 13.sp,
-                color: cs.primary,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+  void _showPasswordDialog_unused(BuildContext context) {
+    // Removed: Google Sign-In accounts do not use passwords.
   }
 
   void _showLanguageSheet(BuildContext context, ProfileController ctrl) {
@@ -368,7 +335,7 @@ class IslamicPreferencesSection extends StatelessWidget {
     final ctrl = Get.find<ProfileController>();
     return ProfileSectionCard(
       title: 'Islamic Preferences',
-      arabicTitle: 'التفضيلات الإسلامية',
+      // arabicTitle: 'التفضيلات الإسلامية',
       titleIcon: Icons.mosque_rounded,
       iconColor: kGreen,
       children: [
@@ -467,7 +434,7 @@ class SupportSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProfileSectionCard(
       title: 'Help & Support',
-      arabicTitle: 'المساعدة والدعم',
+      // arabicTitle: 'المساعدة والدعم',
       titleIcon: Icons.support_agent_rounded,
       iconColor: const Color(0xff6C63FF),
       children: [
@@ -557,6 +524,21 @@ class LogoutSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Only show logout section when user is authenticated
+    AuthController? authCtrl;
+    try {
+      authCtrl = Get.find<AuthController>();
+    } catch (_) {}
+
+    if (authCtrl == null) return const SizedBox.shrink();
+
+    return Obx(() {
+      if (!authCtrl!.isAuthenticated) return const SizedBox.shrink();
+      return _buildLogoutButton(context);
+    });
+  }
+
+  Widget _buildLogoutButton(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
@@ -668,8 +650,7 @@ class LogoutSection extends StatelessWidget {
                   type: IslamicToastType.success,
                 );
               }
-            },
-            child: Text(
+            },            child: Text(
               'Log Out',
               style: TextStyle(
                 fontFamily: 'kufi',

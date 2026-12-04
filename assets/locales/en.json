@@ -2404,6 +2404,7 @@
   "messages": "messages",
   "copyAnswer": "Answer copied",
   "newChat": "New chat",
+  "importantNotes": "Important Notes",
   "freeUnlimited": "Free & unlimited",
   "selectModel": "Select model",
   "fallbackNotice": "Automatically switched to @model (previous model unavailable)",

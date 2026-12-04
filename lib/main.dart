@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:connectivity_kit/connectivity_kit.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -14,6 +15,7 @@ import 'package:misbah_path/core/services/background_services.dart';
 import 'package:misbah_path/core/services/languages/dependency_inj.dart' as dep;
 import 'package:misbah_path/core/services/services_locator.dart';
 import 'package:misbah_path/core/utils/constants/extensions/convert_number_extension.dart';
+import 'package:misbah_path/firebase_options.dart';
 import 'package:misbah_path/platforms/prayer_foreground_service.dart';
 import 'package:provider/provider.dart';
 // import 'package:quran_library/quran.dart';
@@ -56,6 +58,18 @@ void notificationTapBackground(NotificationResponse notificationResponse) {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // ── Firebase initialization ───────────────────────────────────────────────
+  // Wrapped in try/catch so the app still launches if google-services.json
+  // has not been placed yet (placeholder config). Auth features will be
+  // unavailable but everything else works normally.
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    debugPrint('[Firebase] initializeApp failed — running without Firebase: $e');
+  }
 
   // ── flutter_foreground_task: init isolate communication port ──────────────
   FlutterForegroundTask.initCommunicationPort();

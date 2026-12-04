@@ -10,6 +10,8 @@ import 'package:get/get.dart';
 
 import '../../../tasbih/widgets/geometric_pattern_painter.dart';
 import '../../controllers/ummah_feed_controller.dart';
+import '../../../profile/widgets/islamic_login_sheet.dart';
+import '../../../../controllers/auth/auth_controller.dart';
 import '../widgets/feed_category_chip_bar.dart';
 import '../widgets/feed_post_card.dart';
 import '../widgets/feed_skeleton.dart';
@@ -63,7 +65,7 @@ class _UmmahFeedScreenState extends State<UmmahFeedScreen>
         statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
       ),
     );
-
+    // IslamicLoginSheet.show(context);
     return Scaffold(
       backgroundColor: cs.secondary,
       body: Stack(
@@ -188,22 +190,46 @@ class _UmmahFeedScreenState extends State<UmmahFeedScreen>
         ],
       ),
       actions: [
-        // Search toggle
-        /* Obx(
-          () => IconButton(
-            icon: Icon(
-              _ctrl.isSearchOpen.value
-                  ? Icons.close_rounded
-                  : Icons.search_rounded,
-              color: cs.primary,
-              size: 22.r,
-            ),
-            onPressed: () {
-              _ctrl.toggleSearch();
-              if (!_ctrl.isSearchOpen.value) _searchTextCtrl.clear();
-            },
-          ),
-        ), */
+        // ── Sign-in button (guests only) ──────────────────────────────────
+        Builder(
+          builder: (ctx) {
+            AuthController? auth;
+            try { auth = Get.find<AuthController>(); } catch (_) {}
+            if (auth == null) return const SizedBox.shrink();
+            return Obx(() {
+              if (auth!.isAuthenticated) return const SizedBox.shrink();
+              return IconButton(
+                tooltip: 'Sign In',
+                icon: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [cs.primary, cs.primary.withValues(alpha: 0.75)],
+                    ),
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.login_rounded, color: Colors.white, size: 13.r),
+                      SizedBox(width: 4.w),
+                      Text(
+                        'Sign In',
+                        style: TextStyle(
+                          fontFamily: 'kufi',
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                onPressed: () => IslamicLoginSheet.show(ctx),
+              );
+            });
+          },
+        ),
         // Bookmarks with badge
         Obx(() {
           final count = _ctrl.bookmarkCount.value;

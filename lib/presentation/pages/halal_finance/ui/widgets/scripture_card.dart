@@ -53,7 +53,6 @@ class ScriptureCard extends StatelessWidget {
         padding: EdgeInsets.all(18.r),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
           children: [
             // ── Header ──────────────────────────────────────────────────────
             Row(

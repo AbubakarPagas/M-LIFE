@@ -238,7 +238,7 @@ class _IslamicJourneySection extends StatelessWidget {
                 ),
                 accentColor: _kGold,
                 icon: Icons.mosque_rounded,
-                arabicLabel: 'صدقة جارية',
+                // arabicLabel: 'صدقة جارية',
                 title: 'Sadaqah\nJariyah',
                 participants: '2.4k',
                 progress: 0.68,
@@ -264,7 +264,7 @@ class _IslamicJourneySection extends StatelessWidget {
                 ),
                 accentColor: _kGoldLight,
                 icon: Icons.menu_book_rounded,
-                arabicLabel: 'مسابقة القرآن',
+                // arabicLabel: 'مسابقة القرآن',
                 title: "Qur'an\nContest",
                 participants: '1.1k',
                 progress: 0.42,
@@ -371,7 +371,7 @@ class _LiveContestCard extends StatelessWidget {
   final LinearGradient gradient;
   final Color accentColor;
   final IconData icon;
-  final String arabicLabel;
+  // final String arabicLabel;
   final String title;
   final String participants;
   final double progress;      // 0.0 → 1.0
@@ -383,7 +383,7 @@ class _LiveContestCard extends StatelessWidget {
     required this.gradient,
     required this.accentColor,
     required this.icon,
-    required this.arabicLabel,
+    // required this.arabicLabel,
     required this.title,
     required this.participants,
     required this.progress,
@@ -410,13 +410,13 @@ class _LiveContestCard extends StatelessWidget {
               color: accentColor.withValues(alpha: 0.30),
               width: 1,
             ),
-            boxShadow: [
+           /*  boxShadow: [
               BoxShadow(
                 color: gradient.colors.first.withValues(alpha: 0.38),
                 blurRadius: 20,
                 offset: const Offset(0, 6),
               ),
-            ],
+            ], */
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(22.r),
@@ -465,7 +465,7 @@ class _LiveContestCard extends StatelessWidget {
                       SizedBox(height: 10.h),
 
                       // Arabic label
-                      Text(
+                     /*  Text(
                         arabicLabel,
                         textDirection: TextDirection.rtl,
                         style: TextStyle(
@@ -474,7 +474,7 @@ class _LiveContestCard extends StatelessWidget {
                           color: accentColor.withValues(alpha: 0.85),
                           height: 1.2,
                         ),
-                      ),
+                      ), */
                       SizedBox(height: 2.h),
 
                       // English title
@@ -674,14 +674,14 @@ class _ImportantNotesBanner extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final notes = [
-      _NoteEntry(
+     /*  _NoteEntry(
         icon: Icons.volunteer_activism_rounded,
         title: 'Waqf Contribution',
         // arabicTitle: 'مساهمة الوقف',
         subtitle: 'Support Islamic endowments & charitable causes',
         color: _kRed,
         onTap: () {},
-      ),
+      ), */
       _NoteEntry(
         icon: Icons.trending_up_rounded,
         title: 'Halal Finance Tips',
@@ -730,22 +730,12 @@ class _ImportantNotesBanner extends StatelessWidget {
                 Icon(Icons.star_rounded, color: _kGold, size: 16.r),
                 SizedBox(width: 8.w),
                 Text(
-                  'Important Notes',
+                  'importantNotes'.tr,
                   style: TextStyle(
                     fontFamily: 'kufi',
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w700,
                     color: _kGold,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  'ملاحظات مهمة',
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                    fontFamily: 'naskh',
-                    fontSize: 12.sp,
-                    color: _kGold.withValues(alpha: 0.75),
                   ),
                 ),
               ],
