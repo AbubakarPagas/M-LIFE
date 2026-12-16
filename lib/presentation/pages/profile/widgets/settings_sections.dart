@@ -371,20 +371,6 @@ class IslamicPreferencesSection extends StatelessWidget {
             ),
           ),
         ),
-        ProfileTile(
-          icon: Icons.alarm_rounded,
-          title: 'Dhikr Reminders',
-          subtitle: 'Morning & Evening reminders',
-          iconColor: kEmerald,
-          onTap: () {},
-        ),
-        ProfileTile(
-          icon: Icons.format_quote_rounded,
-          title: 'Daily Quote Preferences',
-          subtitle: 'Quran Ayah, Hadith, or Both',
-          iconColor: const Color(0xffCD9974),
-          onTap: () {},
-        ),
       ],
     );
   }

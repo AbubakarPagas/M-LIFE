@@ -1,0 +1,14 @@
+Analyzing 2 items...                                            
+
+   info - Parameter 'settings' could be a super parameter. Trying converting 'settings' to a super parameter - lib\apps\routes\custom_route.dart:4:3 - use_super_parameters
+   info - Parameter 'settings' could be a super parameter. Trying converting 'settings' to a super parameter - lib\apps\routes\custom_route.dart:22:3 - use_super_parameters
+  error - Undefined name 'QuranController'. Try correcting the name to one that is defined, or defining the name - lib\presentation\pages\audio\screens\audio_download_manager_screen.dart:721:23 - undefined_identifier
+  error - Undefined name 'QuranController'. Try correcting the name to one that is defined, or defining the name - lib\presentation\pages\audio\screens\audio_download_manager_screen.dart:842:23 - undefined_identifier
+   info - Unnecessary use of multiple underscores. Try using '_' - lib\presentation\pages\audio\screens\audio_download_manager_screen.dart:930:33 - unnecessary_underscores
+  error - Undefined name 'QuranController'. Try correcting the name to one that is defined, or defining the name - lib\presentation\pages\audio\screens\audio_download_manager_screen.dart:953:23 - undefined_identifier
+  error - The method 'customSvgWithColor' isn't defined for the type '_AudioAppBarState'. Try correcting the name to the name of an existing method, or defining a method named 'customSvgWithColor' - lib\presentation\pages\audio\screens\audio_surah.dart:122:24 - undefined_method
+  error - The method 'customSvgWithColor' isn't defined for the type '_AudioAppBarState'. Try correcting the name to the name of an existing method, or defining a method named 'customSvgWithColor' - lib\presentation\pages\audio\screens\audio_surah.dart:163:25 - undefined_method
+  error - The name 'AudioCacheEntry' isn't a type, so it can't be used as a type argument. Try correcting the name to an existing type, or defining a type named 'AudioCacheEntry' - lib\presentation\pages\audio\screens\audio_surah.dart:233:41 - non_type_as_type_argument
+warning - Unused import: 'dart:io'. Try removing the import directive - lib\presentation\pages\audio\surah_audio.dart:3:8 - unused_import
+
+10 issues found. (ran in 371.0s)

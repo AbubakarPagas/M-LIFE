@@ -8,6 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 const Color _kGold = Color(0xffCDAD80);
 const Color _kGoldDeep = Color(0xffB8864E);
 const Color _kEmerald = Color(0xff1A5C45);
+const Color _kEmeraldLight = Color(0xff2E8B57);
 
 class ScriptureCard extends StatelessWidget {
   final Map<String, String> data;
@@ -53,6 +54,7 @@ class ScriptureCard extends StatelessWidget {
         padding: EdgeInsets.all(18.r),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
           children: [
             // ── Header ──────────────────────────────────────────────────────
             Row(
@@ -67,6 +69,13 @@ class ScriptureCard extends StatelessWidget {
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(10.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _kGoldDeep.withValues(alpha: 0.30),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
                   ),
                   child: Icon(
                     isQuran
@@ -81,21 +90,33 @@ class ScriptureCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        isQuran ? 'Quran' : 'Hadith',
-                        style: TextStyle(
-                          fontFamily: 'kufi',
-                          fontSize: 11.sp,
-                          fontWeight: FontWeight.w700,
-                          color: _kGold,
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 2.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _kGold.withValues(alpha: isDark ? 0.18 : 0.12),
+                          borderRadius: BorderRadius.circular(6.r),
+                        ),
+                        child: Text(
+                          isQuran ? 'القرآن الكريم' : 'الحديث الشريف',
+                          style: TextStyle(
+                            fontFamily: 'naskh',
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w700,
+                            color: isDark ? _kGold : _kEmerald,
+                          ),
                         ),
                       ),
+                      SizedBox(height: 3.h),
                       Text(
                         data['reference'] ?? '',
                         style: TextStyle(
                           fontFamily: 'kufi',
                           fontSize: 9.5.sp,
-                          color: _kGold.withValues(alpha: 0.60),
+                          color: _kGold.withValues(alpha: 0.65),
+                          fontWeight: FontWeight.w600,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -105,20 +126,20 @@ class ScriptureCard extends StatelessWidget {
               ],
             ),
             SizedBox(height: 14.h),
-            // ── Gold divider ─────────────────────────────────────────────────
+            // ── Gold gradient divider ────────────────────────────────────────
             Container(
               height: 1,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
                     Colors.transparent,
-                    _kGold.withValues(alpha: 0.35),
+                    _kGold.withValues(alpha: 0.40),
                     Colors.transparent,
                   ],
                 ),
               ),
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 14.h),
             // ── Arabic text ──────────────────────────────────────────────────
             Text(
               data['arabic'] ?? '',
@@ -128,41 +149,39 @@ class ScriptureCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: 'naskh',
-                fontSize: 14.sp,
+                fontSize: 15.sp,
                 color: theme.hintColor,
                 height: 2.0,
               ),
             ),
             SizedBox(height: 10.h),
             // ── Translation ──────────────────────────────────────────────────
-            Expanded(
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 12.w,
-                  vertical: 10.h,
-                ),
-                decoration: BoxDecoration(
+            Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: 12.w,
+                vertical: 10.h,
+              ),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.04)
+                    : _kEmerald.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(
                   color: isDark
-                      ? Colors.white.withValues(alpha: 0.04)
-                      : _kEmerald.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.06)
-                        : _kEmerald.withValues(alpha: 0.08),
-                  ),
+                      ? Colors.white.withValues(alpha: 0.06)
+                      : _kEmerald.withValues(alpha: 0.08),
                 ),
-                child: Text(
-                  data['translation'] ?? '',
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'kufi',
-                    fontSize: 11.sp,
-                    color: theme.hintColor.withValues(alpha: 0.65),
-                    height: 1.60,
-                    fontStyle: FontStyle.italic,
-                  ),
+              ),
+              child: Text(
+                data['translation'] ?? '',
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'kufi',
+                  fontSize: 11.sp,
+                  color: theme.hintColor.withValues(alpha: 0.68),
+                  height: 1.65,
+                  fontStyle: FontStyle.italic,
                 ),
               ),
             ),

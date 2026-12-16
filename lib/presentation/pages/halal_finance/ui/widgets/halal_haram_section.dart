@@ -8,6 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../data/models/halal_haram_model.dart';
 
 const Color _kGold = Color(0xffCDAD80);
+const Color _kGoldDeep = Color(0xffB8864E);
 const Color _kGreen = Color(0xff1A5C45);
 const Color _kGreenLight = Color(0xff2E8B57);
 const Color _kRed = Color(0xffC62828);
@@ -25,24 +26,59 @@ class HalalHaramSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionHeader(
-          icon: Icons.balance_rounded,
-          title: 'Halal vs Haram',
-          subtitle: 'Islamic financial practices explained',
+        // ── Section header ──────────────────────────────────────────────────
+        Row(
+          children: [
+            Container(
+              width: 36.r,
+              height: 36.r,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [_kGoldDeep, _kGold],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+              child: Icon(
+                Icons.balance_rounded,
+                color: Colors.white,
+                size: 17.r,
+              ),
+            ),
+            SizedBox(width: 10.w),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Halal vs Haram',
+                  style: TextStyle(
+                    fontFamily: 'kufi',
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w700,
+                    color: theme.hintColor,
+                  ),
+                ),
+                Text(
+                  'Islamic financial practices explained',
+                  style: TextStyle(
+                    fontFamily: 'kufi',
+                    fontSize: 10.sp,
+                    color: theme.hintColor.withValues(alpha: 0.42),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
         SizedBox(height: 14.h),
-        _ExpandableCard(
-          isHalal: true,
-          entries: halalEntries,
-        ),
+        _ExpandableCard(isHalal: true, entries: halalEntries),
         SizedBox(height: 10.h),
-        _ExpandableCard(
-          isHalal: false,
-          entries: haramEntries,
-        ),
+        _ExpandableCard(isHalal: false, entries: haramEntries),
       ],
     );
   }
@@ -134,8 +170,8 @@ class _ExpandableCardState extends State<_ExpandableCard>
               child: Row(
                 children: [
                   Container(
-                    width: 42.r,
-                    height: 42.r,
+                    width: 44.r,
+                    height: 44.r,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
@@ -145,10 +181,10 @@ class _ExpandableCardState extends State<_ExpandableCard>
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
-                      borderRadius: BorderRadius.circular(13.r),
+                      borderRadius: BorderRadius.circular(14.r),
                       border: Border.all(
-                        color:
-                            _primary.withValues(alpha: isDark ? 0.22 : 0.14),
+                        color: _primary.withValues(
+                            alpha: isDark ? 0.22 : 0.14),
                       ),
                     ),
                     child: Icon(
@@ -156,7 +192,7 @@ class _ExpandableCardState extends State<_ExpandableCard>
                           ? Icons.check_circle_outline_rounded
                           : Icons.cancel_outlined,
                       color: _primary,
-                      size: 19.r,
+                      size: 20.r,
                     ),
                   ),
                   SizedBox(width: 12.w),
@@ -164,16 +200,41 @@ class _ExpandableCardState extends State<_ExpandableCard>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          widget.isHalal
-                              ? 'Halal Practices'
-                              : 'Haram Practices',
-                          style: TextStyle(
-                            fontFamily: 'kufi',
-                            fontSize: 13.sp,
-                            fontWeight: FontWeight.w700,
-                            color: _primary,
-                          ),
+                        Row(
+                          children: [
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 8.w,
+                                vertical: 2.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _primary.withValues(
+                                    alpha: isDark ? 0.18 : 0.10),
+                                borderRadius: BorderRadius.circular(6.r),
+                              ),
+                              child: Text(
+                                widget.isHalal ? 'حلال' : 'حرام',
+                                style: TextStyle(
+                                  fontFamily: 'naskh',
+                                  fontSize: 10.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: _primary,
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 6.w),
+                            Text(
+                              widget.isHalal
+                                  ? 'Halal Practices'
+                                  : 'Haram Practices',
+                              style: TextStyle(
+                                fontFamily: 'kufi',
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w700,
+                                color: _primary,
+                              ),
+                            ),
+                          ],
                         ),
                         SizedBox(height: 2.h),
                         Text(
@@ -190,11 +251,12 @@ class _ExpandableCardState extends State<_ExpandableCard>
                     ),
                   ),
                   Container(
-                    width: 28.r,
-                    height: 28.r,
+                    width: 30.r,
+                    height: 30.r,
                     decoration: BoxDecoration(
-                      color: _primary.withValues(alpha: isDark ? 0.12 : 0.07),
-                      borderRadius: BorderRadius.circular(8.r),
+                      color:
+                          _primary.withValues(alpha: isDark ? 0.12 : 0.07),
+                      borderRadius: BorderRadius.circular(9.r),
                     ),
                     child: RotationTransition(
                       turns: _rotate,
@@ -222,6 +284,7 @@ class _ExpandableCardState extends State<_ExpandableCard>
                   return _EntryTile(
                     entry: e.value,
                     color: _primary,
+                    isHalal: widget.isHalal,
                     showDivider: e.key < widget.entries.length - 1,
                   );
                 }),
@@ -244,11 +307,13 @@ class _ExpandableCardState extends State<_ExpandableCard>
 class _EntryTile extends StatelessWidget {
   final HalalHaramEntry entry;
   final Color color;
+  final bool isHalal;
   final bool showDivider;
 
   const _EntryTile({
     required this.entry,
     required this.color,
+    required this.isHalal,
     required this.showDivider,
   });
 
@@ -256,6 +321,7 @@ class _EntryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Column(
       children: [
@@ -264,13 +330,21 @@ class _EntryTile extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Status icon
               Container(
-                width: 8.r,
-                height: 8.r,
-                margin: EdgeInsets.only(top: 4.h),
+                width: 22.r,
+                height: 22.r,
+                margin: EdgeInsets.only(top: 1.h),
                 decoration: BoxDecoration(
-                  color: color,
+                  color: color.withValues(alpha: isDark ? 0.16 : 0.09),
                   shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  isHalal
+                      ? Icons.check_rounded
+                      : Icons.close_rounded,
+                  color: color,
+                  size: 13.r,
                 ),
               ),
               SizedBox(width: 10.w),
@@ -299,25 +373,39 @@ class _EntryTile extends StatelessWidget {
                     ),
                     if (entry.reference != null) ...[
                       SizedBox(height: 6.h),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.menu_book_rounded,
-                            size: 10.r,
-                            color: color.withValues(alpha: 0.60),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 3.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: isDark ? 0.12 : 0.07),
+                          borderRadius: BorderRadius.circular(6.r),
+                          border: Border.all(
+                            color:
+                                color.withValues(alpha: isDark ? 0.18 : 0.12),
                           ),
-                          SizedBox(width: 4.w),
-                          Text(
-                            entry.reference!,
-                            style: TextStyle(
-                              fontFamily: 'kufi',
-                              fontSize: 10.sp,
-                              fontWeight: FontWeight.w600,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.menu_book_rounded,
+                              size: 10.r,
                               color: color.withValues(alpha: 0.70),
-                              fontStyle: FontStyle.italic,
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 4.w),
+                            Text(
+                              entry.reference!,
+                              style: TextStyle(
+                                fontFamily: 'kufi',
+                                fontSize: 10.sp,
+                                fontWeight: FontWeight.w600,
+                                color: color.withValues(alpha: 0.80),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ],
@@ -329,68 +417,10 @@ class _EntryTile extends StatelessWidget {
         if (showDivider)
           Divider(
             height: 1,
-            indent: 34.w,
+            indent: 48.w,
             endIndent: 16.w,
             color: cs.primary.withValues(alpha: 0.06),
           ),
-      ],
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Section header
-// ─────────────────────────────────────────────────────────────────────────────
-class _SectionHeader extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-
-  const _SectionHeader({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
-    return Row(
-      children: [
-        Container(
-          width: 36.r,
-          height: 36.r,
-          decoration: BoxDecoration(
-            color: _kGold.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(10.r),
-          ),
-          child: Icon(icon, color: _kGold, size: 17.r),
-        ),
-        SizedBox(width: 10.w),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontFamily: 'kufi',
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w700,
-                color: theme.hintColor,
-              ),
-            ),
-            Text(
-              subtitle,
-              style: TextStyle(
-                fontFamily: 'kufi',
-                fontSize: 10.sp,
-                color: theme.hintColor.withValues(alpha: 0.42),
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }

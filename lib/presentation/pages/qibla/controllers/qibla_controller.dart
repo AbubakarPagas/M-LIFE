@@ -1,12 +1,12 @@
 // ── Qibla Controller ─────────────────────────────────────────────────────────
 // GetX controller that orchestrates compass, location, and settings state.
-// Uses flutter_device_compass for real-time heading via device magnetometer.
+// Uses flutter_compass for real-time heading via device magnetometer.
 
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-// import 'package:flutter_device_compass/flutter_device_compass.dart';
+import 'package:flutter_compass/flutter_compass.dart';
 import 'package:get/get.dart';
 
 import '../../../../apps/models/LocationInfo.dart';
@@ -28,7 +28,7 @@ class QiblaController extends GetxController {
   final QiblaCalculationService _calcService = const QiblaCalculationService();
 
   // ── Stream subscription ────────────────────────────────────────────────────
-  // StreamSubscription<CompassEvent>? _compassSub;
+  StreamSubscription<CompassEvent>? _compassSub;
 
   // ── Reactive state ─────────────────────────────────────────────────────────
 
@@ -79,7 +79,7 @@ class QiblaController extends GetxController {
 
   @override
   void onClose() {
-    // _compassSub?.cancel();
+    _compassSub?.cancel();
     super.onClose();
   }
 
@@ -90,6 +90,10 @@ class QiblaController extends GetxController {
   Future<void> updateSettings(QiblaSettings newSettings) async {
     settings.value = newSettings;
     await _settingsService.save(newSettings);
+    // Restart stream so sensitivity change takes effect immediately.
+    if (!compassNotSupported.value) {
+      _startCompassStream();
+    }
   }
 
   Future<void> setManualLocation(
@@ -112,6 +116,9 @@ class QiblaController extends GetxController {
     _recalculate(info);
     isLoadingLocation.value = false;
     errorMessage.value = null;
+    if (!compassNotSupported.value) {
+      _startCompassStream();
+    }
   }
 
   void toggleFullScreen() => isFullScreen.value = !isFullScreen.value;
@@ -121,8 +128,9 @@ class QiblaController extends GetxController {
   /// Rotates the compass rose so north stays at top.
   double get compassRotationRad => -compassHeading.value * math.pi / 180.0;
 
-  /// Angle of the Qibla needle (absolute offset from north).
-  double get qiblaRotationRad => qiblaDirection.value * math.pi / 180.0;
+  /// Angle of the Qibla needle relative to the rotated compass dial.
+  double get qiblaRotationRad =>
+      (qiblaDirection.value - compassHeading.value) * math.pi / 180.0;
 
   // ── Private: location init ─────────────────────────────────────────────────
 
@@ -130,11 +138,16 @@ class QiblaController extends GetxController {
     isLoadingLocation.value = true;
     errorMessage.value = null;
 
-    // Check compass sensor availability.
-    /* final hasSensors = await FlutterCompass.hasSensors ?? false;
-    if (!hasSensors) {
+    // Check compass sensor availability by reading the first event.
+    // flutter_compass 0.8.1 has no hasSensors API; a null heading means
+    // the sensor is unavailable on this device.
+    final firstEvent = await FlutterCompass.events
+        ?.first
+        .timeout(const Duration(seconds: 2), onTimeout: () => CompassEvent.fromList(null))
+        .catchError((_) => CompassEvent.fromList(null));
+    if (firstEvent == null || firstEvent.heading == null) {
       compassNotSupported.value = true;
-    } */
+    }
 
     const helper = LocationHelper();
     final state = await helper.getLocationFromGPS(background: false);
@@ -164,35 +177,22 @@ class QiblaController extends GetxController {
   // ── Private: compass stream ────────────────────────────────────────────────
 
   void _startCompassStream() {
-    // _compassSub?.cancel();
+    _compassSub?.cancel();
 
-    // Choose update profile based on sensitivity setting.
-    final sensitivity = settings.value.compassSensitivity;
-   /*  final CompassUpdateOptions options;
-    if (sensitivity >= 0.7) {
-      options = CompassUpdateOptions.fine;
-    } else if (sensitivity >= 0.4) {
-      options = CompassUpdateOptions.balanced;
-    } else {
-      options = CompassUpdateOptions.batterySaver;
-    }
-
-    _compassSub =
-        FlutterCompass.eventsFor(options)?.listen(_onCompassEvent) ??
-        FlutterCompass.events?.listen(_onCompassEvent); */
+    _compassSub = FlutterCompass.events?.listen(_onCompassEvent);
   }
 
-  /* void _onCompassEvent(CompassEvent event) {
+  void _onCompassEvent(CompassEvent event) {
     final rawHeading = event.heading;
 
-    // Null heading means sensor is unavailable.
+    // Null heading means the sensor is unavailable on this device.
     if (rawHeading == null) {
       compassNotSupported.value = true;
+      _compassSub?.cancel();
       return;
     }
 
     // ── Calibration hint from accuracy deviation ──────────────────────────
-    // flutter_device_compass exposes accuracy as ±degrees deviation.
     final accuracy = event.accuracy;
     if (accuracy != null && accuracy.isFinite) {
       needsCalibration.value = accuracy > 20.0;
@@ -203,20 +203,17 @@ class QiblaController extends GetxController {
     final alpha = 0.1 + sensitivity * 0.4; // 0.1 – 0.5
 
     double diff = rawHeading - _lastHeading;
-    while (diff > 180) diff -= 360;
-    while (diff < -180) diff += 360;
+    while (diff > 180) { diff -= 360; }
+    while (diff < -180) { diff += 360; }
 
     final smoothed = (_lastHeading + diff * alpha + 360) % 360;
     _lastHeading = smoothed;
     compassHeading.value = smoothed;
 
-    // ── Qibla direction (bearing from north) ─────────────────────────────
-    // qiblaResult.bearing is the absolute Qibla bearing from north.
-    // The needle must point at (bearing - heading) relative to the dial.
+    // ── Alignment detection ───────────────────────────────────────────────
     final bearing = qiblaResult.value?.bearing ?? 0.0;
     qiblaDirection.value = bearing;
 
-    // ── Alignment detection ───────────────────────────────────────────────
     // User is facing Qibla when their heading matches the Qibla bearing.
     double needleDiff = (bearing - smoothed + 360) % 360;
     if (needleDiff > 180) needleDiff = 360 - needleDiff;
@@ -229,7 +226,7 @@ class QiblaController extends GetxController {
       isFacingQibla.value = false;
       _hasVibratedForAlignment = false;
     }
-  } */
+  }
 
   void _onAligned() {
     if (!_hasVibratedForAlignment) {

@@ -30,11 +30,16 @@ class BookCollection {
 // يحتوي على جميع معلومات الكتاب والصفحات
 class Book {
   final int bookNumber; // رقم الكتاب - Book number
-  final String bookName; // اسم الكتاب - Book name
-  final String bookFullName; // الاسم الكامل للكتاب - Full book name
-  final String aboutBook; // نبذة عن الكتاب - About the book
+  final String bookName; // اسم الكتاب بالعربية - Book name (Arabic)
+  final String bookFullName; // الاسم الكامل للكتاب - Full book name (Arabic)
+  final String aboutBook; // نبذة عن الكتاب - About the book (Arabic)
   final String bookType;
-  final String author;
+  final String author; // اسم المؤلف بالعربية - Author name (Arabic)
+  // English translations from collections_v2.json
+  final String bookNameEn;
+  final String bookFullNameEn;
+  final String aboutBookEn;
+  final String authorEn;
   final bool hasChapters; // هل يحتوي على فصول - Has chapters
   final int partsCount; // عدد الأجزاء - Parts count
   final int chapterCount; // عدد الفصول - Chapter count
@@ -56,12 +61,37 @@ class Book {
     required this.chapterCount,
     required this.pageTotal,
     required this.author,
+    this.bookNameEn = '',
+    this.bookFullNameEn = '',
+    this.aboutBookEn = '',
+    this.authorEn = '',
     this.info,
     this.pages = const [],
     this.volumes = const [],
     this.toc = const [],
     this.authorDeathYear,
   });
+
+  // ── Localisation helpers ──────────────────────────────────────────────────
+  // Returns the correct name/author based on the active app locale.
+  // Falls back to Arabic if the English field is empty.
+  bool get _isEnglish => Get.locale?.languageCode == 'en';
+
+  /// Book name for the current locale
+  String get localizedName =>
+      _isEnglish && bookNameEn.isNotEmpty ? bookNameEn : bookName;
+
+  /// Full book name for the current locale
+  String get localizedFullName =>
+      _isEnglish && bookFullNameEn.isNotEmpty ? bookFullNameEn : bookFullName;
+
+  /// Author name for the current locale
+  String get localizedAuthor =>
+      _isEnglish && authorEn.isNotEmpty ? authorEn : author;
+
+  /// About text for the current locale
+  String get localizedAbout =>
+      _isEnglish && aboutBookEn.isNotEmpty ? aboutBookEn : aboutBook;
 
   factory Book.fromJson(Map<String, dynamic> json) {
     // تحويل البيانات من ملف collections.json - Convert data from collections.json
@@ -72,6 +102,11 @@ class Book {
       aboutBook: json['aboutBook'] ?? '',
       bookType: json['bookType'] ?? '',
       author: json['author'] ?? '',
+      // English translations — added to collections_v2.json
+      bookNameEn: json['bookName_en'] ?? '',
+      bookFullNameEn: json['bookFullName_en'] ?? '',
+      aboutBookEn: json['aboutBook_en'] ?? '',
+      authorEn: json['author_en'] ?? '',
       hasChapters: json['hasChapters'] ?? false,
       partsCount: json['parts_count'] ?? 0,
       chapterCount: json['Chapter_count'] ?? 0,

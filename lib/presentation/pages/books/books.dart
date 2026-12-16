@@ -27,6 +27,7 @@ import 'package:html/parser.dart' as html_parser;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/services/expansion_tile_manager.dart';
+import '../../../core/services/languages/localization_controller.dart';
 import '../../../core/services/notifications_manager.dart';
 import '../../../core/services/sync/sync_controller.dart';
 import '../../../core/utils/helpers/app_text_styles.dart';
@@ -50,7 +51,6 @@ import '../../../core/widgets/ai_body_widget.dart';
 import '../../../core/widgets/app_bar_widget.dart';
 import '../../../core/widgets/container_button.dart';
 import '../../../core/widgets/custom_button.dart';
-import '../../../core/widgets/read_more_less/read_more_less.dart';
 import '../../../core/widgets/shimmer_effect_build.dart';
 import '../../../core/widgets/tab_bar_widget.dart';
 import '../../controllers/general/general_controller.dart';

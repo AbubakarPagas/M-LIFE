@@ -62,6 +62,9 @@ class RoutesName {
   // AI Search (Midad)
   static const aiSearch = '/ai-search';
 
+  // Offline Surah Download Manager
+  static const audioDownloads = '/audio/downloads';
+
   // Premium-exclusive pages
   static const quranContest = '/quran-contest';
   static const islamicLive = '/islamic-live';

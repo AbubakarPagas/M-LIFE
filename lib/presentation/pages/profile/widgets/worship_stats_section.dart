@@ -17,7 +17,7 @@ class WorshipStatsSection extends StatelessWidget {
 
     return ProfileSectionCard(
       title: 'Worship Statistics',
-      arabicTitle: 'إحصائيات العبادة',
+      // arabicTitle: 'إحصائيات العبادة',
       titleIcon: Icons.bar_chart_rounded,
       iconColor: kGreen,
       children: [

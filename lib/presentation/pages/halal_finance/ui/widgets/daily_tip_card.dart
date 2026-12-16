@@ -63,7 +63,7 @@ class DailyTipCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(22.r),
         child: Stack(
           children: [
-            // Geometric background pattern
+            // ── Geometric background pattern ───────────────────────────────
             const Positioned.fill(
               child: CustomPaint(
                 painter: FinanceStarPainter(
@@ -72,7 +72,7 @@ class DailyTipCard extends StatelessWidget {
                 ),
               ),
             ),
-            // Top-right decorative ring
+            // ── Top-right decorative ring ──────────────────────────────────
             Positioned(
               top: -28,
               right: -28,
@@ -103,7 +103,7 @@ class DailyTipCard extends StatelessWidget {
                 ),
               ),
             ),
-            // Content
+            // ── Content ────────────────────────────────────────────────────
             Padding(
               padding: EdgeInsets.all(18.r),
               child: Column(
@@ -112,7 +112,6 @@ class DailyTipCard extends StatelessWidget {
                 children: [
                   // ── Badge ─────────────────────────────────────────────────
                   Row(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
                         padding: EdgeInsets.symmetric(
@@ -194,7 +193,7 @@ class DailyTipCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          _kGold.withValues(alpha: 0.40),
+                          _kGold.withValues(alpha: 0.50),
                           Colors.transparent,
                         ],
                       ),
@@ -207,9 +206,25 @@ class DailyTipCard extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'kufi',
                       fontSize: 12.sp,
-                      color: Colors.white.withValues(alpha: 0.78),
+                      color: Colors.white.withValues(alpha: 0.80),
                       height: 1.65,
                     ),
+                  ),
+                  SizedBox(height: 4.h),
+                  // ── Footer flourish ────────────────────────────────────────
+                  Row(
+                    children: [
+                      Icon(Icons.auto_awesome, size: 9.r, color: _kGold.withValues(alpha: 0.60)),
+                      SizedBox(width: 5.w),
+                      Text(
+                        'مِنْ هَدْيِ الإِسْلَام',
+                        style: TextStyle(
+                          fontFamily: 'naskh',
+                          fontSize: 9.sp,
+                          color: _kGold.withValues(alpha: 0.65),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

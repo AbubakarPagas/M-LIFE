@@ -7,7 +7,7 @@ class ApiConstants {
   static const surahUrl4 = "https://server6.mp3quran.net/";
   static const surahUrl5 = "https://server11.mp3quran.net/";
   static const downloadAppUrl =
-      "https://alheekmahlib.github.io/alheekmahlib/#/download/quran";
+      "https://misbahpath.com/";
 
   // ملاحظة: للوصول المباشر للملفات الخام في GitHub نستخدم raw.githubusercontent.com لتفادي صفحات HTML البطيئة.
   static const baseUrl = "https://raw.githubusercontent.com/";
@@ -25,7 +25,7 @@ class ApiConstants {
       'https://gitlab.com/haozo89/data/-/raw/main/noti.json?ref_type=heads';
   static const String appUrl = 'https://alhikmah.vexaltech.dev/download/quran';
   static const String quranShareUrl =
-      'https://alheekmahlib.github.io/alheekmahlib/#/quran?page=';
+      'https://misbahpath.com/#/quran?page=';
 
   static const String booksGithubUrl =
       'https://github.com/alheekmahlib/Islamic_database/releases/download';

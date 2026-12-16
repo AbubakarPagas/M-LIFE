@@ -25,6 +25,7 @@ import '../widgets/scripture_card.dart';
 const Color _kGold = Color(0xffCDAD80);
 const Color _kGoldDeep = Color(0xffB8864E);
 const Color _kEmerald = Color(0xff1A5C45);
+const Color _kEmeraldLight = Color(0xff2E8B57);
 
 class HalalFinanceScreen extends StatefulWidget {
   const HalalFinanceScreen({super.key});
@@ -48,7 +49,7 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
     _pageCtrl = PageController();
     _headerAnim = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 850),
     )..forward();
     _headerFade = CurvedAnimation(parent: _headerAnim, curve: Curves.easeOut);
     _headerSlide = Tween<Offset>(
@@ -86,7 +87,7 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
             child: CustomPaint(
               painter: FinanceStarPainter(
                 color: isDark ? _kGold : _kEmerald,
-                opacity: isDark ? 0.028 : 0.030,
+                opacity: isDark ? 0.025 : 0.025,
               ),
             ),
           ),
@@ -122,6 +123,12 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                 slivers: [
                   // ── Immersive hero app bar ──────────────────────────────
                   _buildHeroAppBar(cs, isDark),
+
+                  // ── Basmala verse banner ────────────────────────────────
+                  SliverToBoxAdapter(
+                    child: _BasmalaBanner(isDark: isDark),
+                  ),
+
                   // ── Daily tip + search bar ──────────────────────────────
                   SliverToBoxAdapter(
                     child: Padding(
@@ -129,7 +136,7 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SizedBox(height: 18.h),
+                          SizedBox(height: 10.h),
                           FadeTransition(
                             opacity: _headerFade,
                             child: SlideTransition(
@@ -152,6 +159,7 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                       ),
                     ),
                   ),
+
                   // ── Pinned category chips ───────────────────────────────
                   SliverPersistentHeader(
                     pinned: true,
@@ -170,7 +178,8 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                       ),
                     ),
                   ),
-                  // ── Tips list (reactive, inside SliverToBoxAdapter) ─────
+
+                  // ── Tips list ───────────────────────────────────────────
                   SliverToBoxAdapter(
                     child: Obx(() {
                       final tips = _ctrl.visibleTips;
@@ -193,14 +202,14 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Count header
+                            // ── Count header ────────────────────────────────
                             Padding(
                               padding: EdgeInsets.only(bottom: 12.h),
                               child: Row(
                                 children: [
                                   Container(
                                     width: 4.w,
-                                    height: 16.h,
+                                    height: 18.h,
                                     decoration: BoxDecoration(
                                       gradient: const LinearGradient(
                                         colors: [_kGold, _kGoldDeep],
@@ -212,7 +221,8 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                                   ),
                                   SizedBox(width: 8.w),
                                   Text(
-                                    '${tips.length} tip${tips.length != 1 ? 's' : ''}',
+                                    '${tips.length} '
+                                    'tip${tips.length != 1 ? 's' : ''}',
                                     style: TextStyle(
                                       fontFamily: 'kufi',
                                       fontSize: 13.sp,
@@ -228,15 +238,15 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                                       style: TextStyle(
                                         fontFamily: 'kufi',
                                         fontSize: 12.sp,
-                                        color:
-                                            cs.primary.withValues(alpha: 0.50),
+                                        color: cs.primary
+                                            .withValues(alpha: 0.50),
                                       ),
                                     ),
                                   ],
                                 ],
                               ),
                             ),
-                            // Tip cards
+                            // ── Tip cards ───────────────────────────────────
                             AnimationLimiter(
                               child: Column(
                                 children: tips
@@ -246,8 +256,8 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                                       (e) =>
                                           AnimationConfiguration.staggeredList(
                                         position: e.key,
-                                        duration:
-                                            const Duration(milliseconds: 380),
+                                        duration: const Duration(
+                                            milliseconds: 380),
                                         child: SlideAnimation(
                                           verticalOffset: 20.h,
                                           child: FadeInAnimation(
@@ -269,6 +279,7 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                       );
                     }),
                   ),
+
                   // ── Scripture carousel ──────────────────────────────────
                   SliverToBoxAdapter(
                     child: Padding(
@@ -280,6 +291,7 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                     ),
                   ),
                   SliverToBoxAdapter(child: SizedBox(height: 20.h)),
+
                   // ── Halal vs Haram ──────────────────────────────────────
                   SliverToBoxAdapter(
                     child: Padding(
@@ -293,6 +305,16 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                     ),
                   ),
                   SliverToBoxAdapter(child: SizedBox(height: 20.h)),
+
+                  // ── Islamic finance principle banner ────────────────────
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 18.w),
+                      child: _PrincipleBanner(isDark: isDark),
+                    ),
+                  ),
+                  SliverToBoxAdapter(child: SizedBox(height: 20.h)),
+
                   // ── Related tools ───────────────────────────────────────
                   SliverToBoxAdapter(
                     child: Padding(
@@ -300,7 +322,7 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                       child: const RelatedToolsSection(),
                     ),
                   ),
-                  SliverToBoxAdapter(child: SizedBox(height: 48.h)),
+                  SliverToBoxAdapter(child: SizedBox(height: 56.h)),
                 ],
               ),
             );
@@ -313,7 +335,7 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
   // ── Hero App Bar ──────────────────────────────────────────────────────────
   SliverAppBar _buildHeroAppBar(ColorScheme cs, bool isDark) {
     return SliverAppBar(
-      expandedHeight: 160.h,
+      expandedHeight: 170.h,
       collapsedHeight: kToolbarHeight,
       pinned: true,
       floating: false,
@@ -415,7 +437,8 @@ class _HalalFinanceScreenState extends State<HalalFinanceScreen>
                 ),
               ),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+                padding:
+                    EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
                 child: Row(
                   children: [
                     Container(
@@ -483,8 +506,6 @@ class _HeroHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final baseColor = isDark ? const Color(0xff0D2B1E) : _kEmerald;
-
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -499,8 +520,8 @@ class _HeroHeader extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          // Geometric pattern overlay
-          Positioned.fill(
+          // ── Geometric pattern overlay ──────────────────────────────────
+          const Positioned.fill(
             child: CustomPaint(
               painter: FinanceStarPainter(
                 color: Colors.white,
@@ -508,7 +529,7 @@ class _HeroHeader extends StatelessWidget {
               ),
             ),
           ),
-          // Gold arc accent top-right
+          // ── Gold arc accents ───────────────────────────────────────────
           Positioned(
             top: -40,
             right: -40,
@@ -539,7 +560,23 @@ class _HeroHeader extends StatelessWidget {
               ),
             ),
           ),
-          // Content
+          // ── Bottom left decorative arc ─────────────────────────────────
+          Positioned(
+            bottom: -30,
+            left: -30,
+            child: Container(
+              width: 100.r,
+              height: 100.r,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: _kGold.withValues(alpha: 0.08),
+                  width: 1,
+                ),
+              ),
+            ),
+          ),
+          // ── Content ────────────────────────────────────────────────────
           Positioned.fill(
             child: SafeArea(
               child: Padding(
@@ -548,7 +585,7 @@ class _HeroHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    // Bismillah badge
+                    // ── Bismillah badge ──────────────────────────────────
                     Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 10.w,
@@ -572,10 +609,10 @@ class _HeroHeader extends StatelessWidget {
                           ),
                           SizedBox(width: 5.w),
                           Text(
-                            'بِسْمِ اللَّهِ',
+                            'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم',
                             style: TextStyle(
                               fontFamily: 'naskh',
-                              fontSize: 11.sp,
+                              fontSize: 10.sp,
                               color: _kGold,
                               letterSpacing: 0.3,
                             ),
@@ -584,7 +621,7 @@ class _HeroHeader extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 10.h),
-                    // Title
+                    // ── Title ────────────────────────────────────────────
                     Text(
                       'Halal Finance',
                       style: TextStyle(
@@ -606,8 +643,8 @@ class _HeroHeader extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 14.h),
-                    // Stats row
-                    _HeroStats(),
+                    // ── Stats row ─────────────────────────────────────────
+                    const _HeroStats(),
                   ],
                 ),
               ),
@@ -620,14 +657,16 @@ class _HeroHeader extends StatelessWidget {
 }
 
 class _HeroStats extends StatelessWidget {
+  const _HeroStats();
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
+    return Wrap(
+      spacing: 8.w,
+      runSpacing: 6.h,
+      children: const [
         _StatChip(icon: Icons.lightbulb_rounded, label: 'Tips & Guidance'),
-        SizedBox(width: 8.w),
         _StatChip(icon: Icons.menu_book_rounded, label: 'Quran & Hadith'),
-        SizedBox(width: 8.w),
         _StatChip(icon: Icons.balance_rounded, label: 'Halal Guide'),
       ],
     );
@@ -670,7 +709,196 @@ class _StatChip extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Scripture carousel — properly bounded
+// Basmala verse banner — shown below app bar
+// ─────────────────────────────────────────────────────────────────────────────
+class _BasmalaBanner extends StatelessWidget {
+  final bool isDark;
+  const _BasmalaBanner({required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 18.w, vertical: 14.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: isDark
+              ? [
+                  const Color(0xff0F2419).withValues(alpha: 0.80),
+                  const Color(0xff162D1F).withValues(alpha: 0.80),
+                ]
+              : [
+                  _kEmerald.withValues(alpha: 0.07),
+                  _kEmeraldLight.withValues(alpha: 0.04),
+                ],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ),
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: _kGold.withValues(alpha: isDark ? 0.22 : 0.18),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34.r,
+            height: 34.r,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [_kGoldDeep, _kGold],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: Icon(Icons.auto_awesome, color: Colors.white, size: 15.r),
+          ),
+          SizedBox(width: 10.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'وَأَحَلَّ اللَّهُ الْبَيْعَ وَحَرَّمَ الرِّبَا',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    fontFamily: 'naskh',
+                    fontSize: 12.sp,
+                    color: isDark
+                        ? _kGold
+                        : _kEmerald,
+                    height: 1.5,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  '"Allah has permitted trade and forbidden Riba." — 2:275',
+                  style: TextStyle(
+                    fontFamily: 'kufi',
+                    fontSize: 10.sp,
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.50)
+                        : _kEmerald.withValues(alpha: 0.65),
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Islamic principle banner — decorative mid-page divider
+// ─────────────────────────────────────────────────────────────────────────────
+class _PrincipleBanner extends StatelessWidget {
+  final bool isDark;
+  const _PrincipleBanner({required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(18.r),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [const Color(0xff0A1F16), const Color(0xff0D2B1E)]
+              : [_kEmerald, _kEmeraldLight],
+        ),
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(
+            color: _kEmerald.withValues(alpha: isDark ? 0.35 : 0.22),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20.r),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: CustomPaint(
+                painter: FinanceStarPainter(
+                  color: Colors.white,
+                  opacity: 0.04,
+                ),
+              ),
+            ),
+            Column(
+              children: [
+                Text(
+                  'الْمَالُ مَالُ اللَّهِ',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    fontFamily: 'naskh',
+                    fontSize: 16.sp,
+                    color: _kGold,
+                    height: 1.5,
+                  ),
+                ),
+                SizedBox(height: 6.h),
+                Container(
+                  height: 1,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.transparent,
+                        _kGold.withValues(alpha: 0.50),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  '"All wealth belongs to Allah — we are only trustees."',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'kufi',
+                    fontSize: 11.sp,
+                    color: Colors.white.withValues(alpha: 0.80),
+                    height: 1.55,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.auto_awesome, size: 9.r, color: _kGold.withValues(alpha: 0.60)),
+                    SizedBox(width: 6.w),
+                    Text(
+                      'Islamic Finance Principle',
+                      style: TextStyle(
+                        fontFamily: 'kufi',
+                        fontSize: 9.sp,
+                        color: Colors.white.withValues(alpha: 0.50),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(width: 6.w),
+                    Icon(Icons.auto_awesome, size: 9.r, color: _kGold.withValues(alpha: 0.60)),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Scripture carousel
 // ─────────────────────────────────────────────────────────────────────────────
 class _ScriptureCarousel extends StatelessWidget {
   final RxList<Map<String, String>> cards;
@@ -689,7 +917,7 @@ class _ScriptureCarousel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // ── Section header ───────────────────────────────────────────────
+          // ── Section header ──────────────────────────────────────────────
           _SectionHeaderRow(
             icon: Icons.menu_book_rounded,
             iconColor: _kGold,
@@ -698,9 +926,9 @@ class _ScriptureCarousel extends StatelessWidget {
             subtitle: 'Swipe to explore',
           ),
           SizedBox(height: 14.h),
-          // ── Page view with explicit height ───────────────────────────────
+          // ── Page view with explicit height ──────────────────────────────
           SizedBox(
-            height: 220.h,
+            height: 230.h,
             child: PageView.builder(
               controller: pageCtrl,
               clipBehavior: Clip.none,
@@ -712,7 +940,7 @@ class _ScriptureCarousel extends StatelessWidget {
             ),
           ),
           SizedBox(height: 12.h),
-          // ── Dot indicator ────────────────────────────────────────────────
+          // ── Dot indicator ───────────────────────────────────────────────
           Center(
             child: SmoothPageIndicator(
               controller: pageCtrl,
@@ -852,8 +1080,8 @@ class _EmptyTips extends StatelessWidget {
               style: TextStyle(fontFamily: 'kufi', fontSize: 12.sp),
             ),
             style: OutlinedButton.styleFrom(
-              foregroundColor: cs.primary,
-              side: BorderSide(color: cs.primary.withValues(alpha: 0.35)),
+              foregroundColor: _kEmerald,
+              side: BorderSide(color: _kEmerald.withValues(alpha: 0.40)),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20.r),
               ),
@@ -875,10 +1103,18 @@ class _EmptyBookmarks extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.bookmark_border_rounded,
-            size: 48.r,
-            color: _kGold.withValues(alpha: 0.35),
+          Container(
+            width: 68.r,
+            height: 68.r,
+            decoration: BoxDecoration(
+              color: _kGold.withValues(alpha: 0.08),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.bookmark_border_rounded,
+              size: 32.r,
+              color: _kGold.withValues(alpha: 0.50),
+            ),
           ),
           SizedBox(height: 12.h),
           Text(
@@ -892,12 +1128,13 @@ class _EmptyBookmarks extends StatelessWidget {
           ),
           SizedBox(height: 6.h),
           Text(
-            'Tap the bookmark icon on any tip to save it',
+            'Tap the bookmark icon on any tip\nto save it for later',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: 'kufi',
               fontSize: 12.sp,
               color: cs.primary.withValues(alpha: 0.28),
+              height: 1.5,
             ),
           ),
         ],
@@ -934,11 +1171,9 @@ class _ChipBarDelegate extends SliverPersistentHeaderDelegate {
     return Material(
       color: Theme.of(context).colorScheme.secondary,
       elevation: shrinkOffset > 0 ? 1 : 0,
-      shadowColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-      child: SizedBox(
-        height: maxH,
-        child: child,
-      ),
+      shadowColor:
+          Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+      child: SizedBox(height: maxH, child: child),
     );
   }
 

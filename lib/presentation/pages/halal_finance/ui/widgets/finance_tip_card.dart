@@ -25,15 +25,15 @@ class FinanceTipCard extends StatelessWidget {
   });
 
   Color _categoryColor(FinanceCategory cat) => switch (cat) {
-    FinanceCategory.saving     => const Color(0xff2E7D32),
-    FinanceCategory.budgeting  => const Color(0xff1565C0),
-    FinanceCategory.investing  => const Color(0xff4A148C),
-    FinanceCategory.business   => const Color(0xffE65100),
-    FinanceCategory.zakat      => _kGold,
-    FinanceCategory.debt       => const Color(0xffC62828),
-    FinanceCategory.family     => const Color(0xff00695C),
-    FinanceCategory.all        => const Color(0xff37474F),
-  };
+        FinanceCategory.saving => const Color(0xff2E7D32),
+        FinanceCategory.budgeting => const Color(0xff1565C0),
+        FinanceCategory.investing => const Color(0xff4A148C),
+        FinanceCategory.business => const Color(0xffE65100),
+        FinanceCategory.zakat => _kGoldDeep,
+        FinanceCategory.debt => const Color(0xffC62828),
+        FinanceCategory.family => const Color(0xff00695C),
+        FinanceCategory.all => const Color(0xff37474F),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +48,7 @@ class FinanceTipCard extends StatelessWidget {
         color: cs.surfaceContainer,
         borderRadius: BorderRadius.circular(18.r),
         border: Border.all(
-          color: cs.primary.withValues(alpha: isDark ? 0.10 : 0.07),
+          color: catColor.withValues(alpha: isDark ? 0.12 : 0.08),
         ),
         boxShadow: [
           BoxShadow(
@@ -109,18 +109,38 @@ class FinanceTipCard extends StatelessWidget {
                   ],
                 ),
                 SizedBox(height: 10.h),
-                // ── Title ──────────────────────────────────────────────────
-                Text(
-                  tip.title,
-                  style: TextStyle(
-                    fontFamily: 'kufi',
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w700,
-                    color: theme.hintColor,
-                    height: 1.3,
-                  ),
+                // ── Left accent bar + title ────────────────────────────────
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 3.w,
+                      height: 38.h,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [catColor, catColor.withValues(alpha: 0.30)],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                        borderRadius: BorderRadius.circular(2.r),
+                      ),
+                    ),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: Text(
+                        tip.title,
+                        style: TextStyle(
+                          fontFamily: 'kufi',
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w700,
+                          color: theme.hintColor,
+                          height: 1.3,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: 6.h),
+                SizedBox(height: 8.h),
                 // ── Description ────────────────────────────────────────────
                 Text(
                   tip.description,
@@ -136,43 +156,35 @@ class FinanceTipCard extends StatelessWidget {
                 // ── Reference ──────────────────────────────────────────────
                 if (tip.quranRef != null || tip.hadithRef != null) ...[
                   SizedBox(height: 10.h),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10.w,
-                      vertical: 6.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: catColor.withValues(alpha: isDark ? 0.12 : 0.07),
-                      borderRadius: BorderRadius.circular(8.r),
-                      border: Border.all(
-                        color: catColor.withValues(alpha: isDark ? 0.20 : 0.14),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.menu_book_rounded,
-                          size: 11.r,
-                          color: catColor.withValues(alpha: 0.70),
-                        ),
-                        SizedBox(width: 5.w),
-                        Flexible(
-                          child: Text(
-                            tip.quranRef ?? tip.hadithRef ?? '',
-                            style: TextStyle(
-                              fontFamily: 'kufi',
-                              fontSize: 10.sp,
-                              color: catColor.withValues(alpha: 0.80),
-                              fontWeight: FontWeight.w600,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
+                  _RefChipInline(
+                    label: tip.quranRef ?? tip.hadithRef ?? '',
+                    isQuran: tip.quranRef != null,
+                    color: catColor,
+                    isDark: isDark,
                   ),
                 ],
+                // ── Read more hint ─────────────────────────────────────────
+                SizedBox(height: 10.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      'Read more',
+                      style: TextStyle(
+                        fontFamily: 'kufi',
+                        fontSize: 10.sp,
+                        color: catColor.withValues(alpha: 0.70),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(width: 3.w),
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 9.r,
+                      color: catColor.withValues(alpha: 0.70),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -184,8 +196,7 @@ class FinanceTipCard extends StatelessWidget {
   void _share() {
     SharePlus.instance.share(
       ShareParams(
-        text:
-            '${tip.title}\n\n${tip.description}\n\n— Misbah Path Islamic Finance',
+        text: '${tip.title}\n\n${tip.description}\n\n— Misbah Path Islamic Finance',
       ),
     );
   }
@@ -211,7 +222,7 @@ class FinanceTipCard extends StatelessWidget {
           ),
           child: Column(
             children: [
-              // Handle
+              // ── Handle ──────────────────────────────────────────────────
               Padding(
                 padding: EdgeInsets.only(top: 10.h, bottom: 4.h),
                 child: Container(
@@ -223,7 +234,7 @@ class FinanceTipCard extends StatelessWidget {
                   ),
                 ),
               ),
-              // Header strip
+              // ── Header strip ────────────────────────────────────────────
               Container(
                 padding: EdgeInsets.symmetric(
                   horizontal: 20.w,
@@ -232,7 +243,7 @@ class FinanceTipCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
-                      color: cs.primary.withValues(alpha: 0.07),
+                      color: catColor.withValues(alpha: 0.12),
                     ),
                   ),
                 ),
@@ -257,6 +268,7 @@ class FinanceTipCard extends StatelessWidget {
                   ],
                 ),
               ),
+              // ── Scrollable body ─────────────────────────────────────────
               Expanded(
                 child: ListView(
                   controller: scrollCtrl,
@@ -301,7 +313,7 @@ class FinanceTipCard extends StatelessWidget {
                         gradient: LinearGradient(
                           colors: [
                             Colors.transparent,
-                            catColor.withValues(alpha: 0.30),
+                            catColor.withValues(alpha: 0.35),
                             Colors.transparent,
                           ],
                         ),
@@ -314,7 +326,7 @@ class FinanceTipCard extends StatelessWidget {
                         fontFamily: 'kufi',
                         fontSize: 13.sp,
                         color: theme.hintColor.withValues(alpha: 0.65),
-                        height: 1.75,
+                        height: 1.80,
                       ),
                     ),
                     if (tip.quranRef != null) ...[
@@ -359,8 +371,8 @@ class _CategoryBadge extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 4.h),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: isDark ? 0.16 : 0.09),
-        borderRadius: BorderRadius.circular(20.r),
+        color: color.withValues(alpha: isDark ? 0.18 : 0.10),
+        borderRadius: BorderRadius.circular(8.r),
         border: Border.all(
           color: color.withValues(alpha: isDark ? 0.26 : 0.18),
         ),
@@ -378,37 +390,59 @@ class _CategoryBadge extends StatelessWidget {
   }
 }
 
-// ── Action button ─────────────────────────────────────────────────────────────
-class _ActionBtn extends StatelessWidget {
-  final IconData icon;
+// ── Inline ref chip (card view) ───────────────────────────────────────────────
+class _RefChipInline extends StatelessWidget {
+  final String label;
+  final bool isQuran;
   final Color color;
-  final VoidCallback onTap;
-  final String tooltip;
+  final bool isDark;
 
-  const _ActionBtn({
-    required this.icon,
+  const _RefChipInline({
+    required this.label,
+    required this.isQuran,
     required this.color,
-    required this.onTap,
-    required this.tooltip,
+    required this.isDark,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: EdgeInsets.all(5.r),
-          child: Icon(icon, color: color, size: 18.r),
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: isDark ? 0.12 : 0.07),
+        borderRadius: BorderRadius.circular(8.r),
+        border: Border.all(
+          color: color.withValues(alpha: isDark ? 0.20 : 0.14),
         ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isQuran ? Icons.menu_book_rounded : Icons.format_quote_rounded,
+            size: 11.r,
+            color: color.withValues(alpha: 0.70),
+          ),
+          SizedBox(width: 5.w),
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'kufi',
+                fontSize: 10.sp,
+                color: color.withValues(alpha: 0.80),
+                fontWeight: FontWeight.w600,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-// ── Reference chip ────────────────────────────────────────────────────────────
+// ── Full ref chip (detail sheet) ──────────────────────────────────────────────
 class _RefChip extends StatelessWidget {
   final String label;
   final IconData icon;
@@ -430,26 +464,68 @@ class _RefChip extends StatelessWidget {
         color: color.withValues(alpha: isDark ? 0.12 : 0.07),
         borderRadius: BorderRadius.circular(12.r),
         border: Border.all(
-          color: color.withValues(alpha: isDark ? 0.24 : 0.18),
+          color: color.withValues(alpha: isDark ? 0.22 : 0.15),
         ),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14.r, color: color),
-          SizedBox(width: 8.w),
-          Flexible(
+          Container(
+            width: 28.r,
+            height: 28.r,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: isDark ? 0.18 : 0.10),
+              borderRadius: BorderRadius.circular(8.r),
+            ),
+            child: Icon(icon, size: 14.r, color: color),
+          ),
+          SizedBox(width: 10.w),
+          Expanded(
             child: Text(
               label,
               style: TextStyle(
                 fontFamily: 'kufi',
-                fontSize: 11.sp,
+                fontSize: 11.5.sp,
+                color: color.withValues(alpha: 0.85),
                 fontWeight: FontWeight.w600,
-                color: color,
+                height: 1.4,
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ── Small icon action button ──────────────────────────────────────────────────
+class _ActionBtn extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+  final String tooltip;
+
+  const _ActionBtn({
+    required this.icon,
+    required this.color,
+    required this.onTap,
+    required this.tooltip,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 30.r,
+          height: 30.r,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(8.r),
+          ),
+          child: Icon(icon, size: 15.r, color: color),
+        ),
       ),
     );
   }

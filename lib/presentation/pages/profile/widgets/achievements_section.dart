@@ -87,7 +87,7 @@ class AchievementsSection extends StatelessWidget {
 
     return ProfileSectionCard(
       title: 'Achievements',
-      arabicTitle: 'الإنجازات',
+      // arabicTitle: 'الإنجازات',
       titleIcon: Icons.emoji_events_rounded,
       iconColor: kGold,
       children: [

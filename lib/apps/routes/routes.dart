@@ -31,7 +31,8 @@ import '../../presentation/pages/prayer_tracking/ui/notification_center_screen.d
 import '../../presentation/pages/prayer_tracking/ui/prayer_tracking_screen.dart';
 import '../../presentation/pages/sadaqah/screens/sadaqah_screen.dart';
 // import '../../presentation/pages/surah_audio/audio_surah.dart';
-import '../../presentation/pages/surah_audio/surah_audio.dart';
+import '../../presentation/pages/audio/surah_audio.dart';
+import '../../presentation/pages/audio/screens/audio_download_manager_screen.dart';
 import '../../presentation/pages/tabs.dart';
 import '../../presentation/pages/tasbih/tasbih.dart';
 import '../../presentation/pages/ummah_feed/ui/screens/post_detail_screen.dart';
@@ -63,7 +64,7 @@ abstract class Routes {
       name: RoutesName.welcome,
       page: () => const WelcomeScreen(showWarning: false, build: 'Stable'),
     ),
-    GetPage(name: RoutesName.audio, page: () => const AudioScreen()),
+    GetPage(name: RoutesName.audio, page: () =>  AudioScreen()),
     GetPage(name: RoutesName.calendar, page: () => HijriCalendarScreen()),
     GetPage(name: RoutesName.books, page: () => BooksScreen()),
     //  GetPage(name: RoutesName.athkarSetting, page: () => const AdhkarSetting()),
@@ -175,6 +176,11 @@ abstract class Routes {
     GetPage(name: RoutesName.quizTopic, page: () => const QuizTopicScreen(), middlewares: [PremiumRouteMiddleware()]),
     // AI Search (Midad)
     GetPage(name: RoutesName.aiSearch, page: () => AiSearchResults()),
+    // Offline Surah Download Manager
+    GetPage(
+      name: RoutesName.audioDownloads,
+      page: () => const AudioDownloadManagerScreen(),
+    ),
   ];
 
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
@@ -188,7 +194,7 @@ abstract class Routes {
       case RoutesName.hadith:
         return CustomRoute<bool>(builder: (_) => const Hadith());
       case RoutesName.audio:
-        return CustomRoute<bool>(builder: (_) => const AudioScreen());
+        return CustomRoute<bool>(builder: (_) =>  AudioScreen());
       case RoutesName.tasbih:
         return CustomRoute<bool>(builder: (_) => const Tasbih());
       case RoutesName.name:
@@ -264,6 +270,10 @@ abstract class Routes {
         return CustomRoute<bool>(builder: (_) => const DarsCoursesScreen());
       case RoutesName.aiSearch:
         return CustomRoute<bool>(builder: (_) => AiSearchResults());
+      case RoutesName.audioDownloads:
+        return CustomRoute<bool>(
+          builder: (_) => const AudioDownloadManagerScreen(),
+        );
     }
     return null;
   }
